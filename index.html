@@ -3785,6 +3785,19 @@ const watchPh=(el)=>{if(!el||el._ph)return;el._ph=1;const f=()=>{const s=el.getA
 const _bs27=B.start;B.start=function(st){const r=_bs27.apply(B,arguments);try{const bg=$('bbg');const col=st&&st.cls&&CLS[st.cls]?CLS[st.cls].c:'#7a2238';bg.style.setProperty('--fl',hexA(col,.22));watchPh(bg)}catch(e){}return r};
 const _vn27=UI.vn;UI.vn=function(k){const r=_vn27.apply(UI,arguments);try{const b=$('vnBg');const ch=(k[0]==='c'||k[0]==='G'||k[0]==='R')?CHAP[+k[1]]:null;b.style.setProperty('--fl2',hexA(ch?CLS[ch.cls].c:'#7a2238',.4));watchPh(b)}catch(e){}return r};
 </script>
+<style>
+/* computers (mouse/trackpad): tab strips wrap onto 2 lines instead of hiding off-screen */
+@media (hover:hover) and (pointer:fine){.tabs,.albtabs{flex-wrap:wrap;overflow:visible;row-gap:6px}}
+</style>
+<script>
+/* tab strips: mouse wheel scrolls sideways, mouse drag scrolls, the active tab is kept in view */
+(()=>{const strip=e=>e.target.closest&&e.target.closest('.tabs,.albtabs');
+ document.addEventListener('wheel',e=>{const t=strip(e);if(!t||t.scrollWidth<=t.clientWidth+2)return;const d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;t.scrollLeft+=d;e.preventDefault()},{passive:false});
+ let dr=null;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;const t=strip(e);if(!t||t.scrollWidth<=t.clientWidth+2)return;dr={t,x:e.clientX,s:t.scrollLeft,moved:false}});
+ document.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x;if(Math.abs(dx)>5)dr.moved=true;if(dr.moved)dr.t.scrollLeft=dr.s-dx});
+ document.addEventListener('pointerup',()=>{if(dr&&dr.moved){const t=dr.t;const stop=ev=>{ev.stopPropagation();ev.preventDefault()};t.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>t.removeEventListener('click',stop,{capture:true}),50)}dr=null});
+ new MutationObserver(()=>{document.querySelectorAll('.scr.on .tabs .tab.on,.scr.on .albtabs .tab.on').forEach(a=>{const t=a.parentElement;if(t.scrollWidth>t.clientWidth+2){const l=a.offsetLeft-t.offsetLeft,r=l+a.offsetWidth;if(l<t.scrollLeft||r>t.scrollLeft+t.clientWidth)t.scrollLeft=l-20}})}).observe(document.body,{childList:true,subtree:true})})();
+</script>
 <script>
 /* ===== v17.2 · story characters become cards: 8 freed women (reward for finishing their story) + Clementine ===== */
 const RCARD={r01:'ne18',r02:'ne19',r03:'ne20',r04:'ne21',r05:'ne22',r06:'ne23',r07:'ne24',r08:'ne25'};
