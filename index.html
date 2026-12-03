@@ -376,10 +376,10 @@ textarea.pr{width:100%;min-height:110px;background:#0a0809;color:var(--bone);bor
   <div class="logo">VELVET<br>MERIDIAN</div>
   <div class="sub">Cards · Midnight · A hotel between worlds</div>
   <div class="menu">
-    <button class="btn" onclick="UI.map()">⚔ Floors</button>
+    <button class="btn" onclick="UI.map()">⚔ The Floors</button>
     <button class="btn ghost" onclick="UI.deck()">🂠 Deck</button>
     <button class="btn ghost" onclick="UI.relics()">◈ Keepsakes</button>
-    <button class="btn ghost" onclick="UI.shop()">✦ Shop</button>
+    <button class="btn ghost" onclick="UI.shop()">✦ Night Market</button>
     <button class="btn ghost" onclick="UI.gallery()">📖 Memories</button>
     <button class="btn ghost" onclick="UI.studio()">🖼 Image Studio</button>
   </div>
@@ -388,7 +388,7 @@ textarea.pr{width:100%;min-height:110px;background:#0a0809;color:var(--bone);bor
 <section class="scr" id="mapS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Floors</h2><span class="mtop" id="mapCur"></span></div><div class="body" id="mapBody"></div></section>
 <section class="scr" id="deckS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Deck</h2><span class="cur" id="deckCur"></span></div><div class="body" id="deckBody"></div></section>
 <section class="scr" id="relS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Keepsakes</h2></div><div class="body" id="relBody"></div></section>
-<section class="scr" id="shopS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Shop</h2><span class="cur" id="shopCur"></span></div><div class="body" id="shopBody"></div></section>
+<section class="scr" id="shopS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Night Market</h2><span class="cur" id="shopCur"></span></div><div class="body" id="shopBody"></div></section>
 <section class="scr" id="galS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Memories</h2></div><div class="body" id="galBody"></div></section>
 <section class="scr" id="stuS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Image Studio</h2></div><div class="body" id="stuBody"></div></section>
 
@@ -1441,7 +1441,7 @@ function mkUnit(id,pi,lv){const d=D(id,lv);const u={uid:++UID,id,lv:lv||0,pi,typ
 function newP(idx,deck,isAI){return {isP:true,idx,isAI,hp:20,max:20,mana:0,maxMana:0,deck:deck.map(x=>typeof x==='string'?mkCard(x,isAI?0:upLv(x)):x),hand:[],board:[],shadows:0,evo:0,evoTurn:99,evoUsed:false,played:0,turns:0,fatigue:0,fPlayed:0}}
 const hasR=id=>G.relics&&G.relics.includes(id);
 const mod=m=>G.mods&&G.mods.includes(m);
-const boss=id=>G.boss===id;
+const boss=id=>G.boss===id||(typeof BOSS_ALIAS!=='undefined'&&BOSS_ALIAS[G.boss]===id);
 function relicPop(id){const el=document.querySelector(`#brel [data-r="${id}"]`);if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}sfx('relic')}
 function costOf(c,pi){const d=dOf(c);let v=d.cost-(c.costMod||0);if(d.type==='S'){if(mod('arcane'))v--;if(pi===0&&boss('celestia'))v++}return Math.max(0,v)}
 function canPlay(pi,c){const p=G.P[pi],d=dOf(c);if(costOf(c,pi)>p.mana)return false;if(d.type!=='S'&&p.board.length>=5)return false;if(d.type==='S'){const k=needPick(d.ops,pi);if(k&&k!=='pick'&&!validTargets(k,pi,null).length)return false}return true}
@@ -1926,7 +1926,7 @@ const UI={queue:[],
  /* ---------- RELICS ---------- */
  relics(){sfx('page');UI.go('relS');UI.renderRelics()},
  renderRelics(){const n=relicSlots();const b=$('relBody');b.innerHTML=`<p class="note">Equip up to <b>${n}</b> Keepsakes (more slots after Floors 3 & 6). Tap to equip / unequip. Try combos: Storm Cloak + Whetstone for aggro; Spell Echo + Rune for spell decks…</p>
-  <div class="slots">${Array.from({length:n},(_,i)=>`<div class="sl">${SAVE.eq[i]?RELICS[SAVE.eq[i]].i:''}</div>`).join('')}</div><div class="rgrid">${SAVE.relics.map(r=>UI.relicHTML(r,SAVE.eq.includes(r))).join('')||'<p class="note">No Keepsakes yet — beat bosses, open star chests or buy them in the Shop.</p>'}</div>`;
+  <div class="slots">${Array.from({length:n},(_,i)=>`<div class="sl">${SAVE.eq[i]?RELICS[SAVE.eq[i]].i:''}</div>`).join('')}</div><div class="rgrid">${SAVE.relics.map(r=>UI.relicHTML(r,SAVE.eq.includes(r))).join('')||'<p class="note">No Keepsakes yet — beat bosses, open star chests or buy them in the Night Market.</p>'}</div>`;
   b.querySelectorAll('.relic').forEach(el=>el.onclick=()=>{const r=el.dataset.r;const i=SAVE.eq.indexOf(r);if(i>=0)SAVE.eq.splice(i,1);else{if(SAVE.eq.length>=n){sfx('error');return toast('No free slot — unequip one first')}SAVE.eq.push(r)}sfx('relic');persist();UI.renderRelics()})},
  /* ---------- SHOP ---------- */
  shopTab:'relic',
@@ -1958,7 +1958,7 @@ const UI={queue:[],
    const spr=$('vnSpr');if(ch&&ch.art&&sp!==lastSp){spr.style.opacity=0;setTimeout(()=>{spr.style.backgroundImage=`url(${ch.art})`;spr.style.opacity=1;spr.classList.remove('dim');try{spr.animate([{transform:'translateX(-50%) translateY(14px)'},{transform:'translateX(-50%)'}],{duration:350,easing:'ease-out'})}catch(e){}},150);lastSp=sp}else if(ch&&ch.art){spr.classList.remove('dim');spr.style.opacity=1}else if(sp==='p'||nar)spr.classList.add('dim');else{spr.style.opacity=0;lastSp=null}
    full=tx;T.textContent='';typing=true;let k=0;clearInterval(timer);sfx('page');timer=setInterval(()=>{k+=2;T.textContent=full.slice(0,k);if(k>=full.length){clearInterval(timer);typing=false;if(auto)setTimeout(()=>{if(auto&&!typing&&phase!=='cg')show()},1500)}},24)};
   let ci=0,imgs=[];
-  const toCg=()=>{if(st.noMem){end();return}phase='cg';clearInterval(timer);$('vnBox').style.display='none';$('vnSpr').style.opacity=0;imgs=memImgs(key);ci=0;sfx('rare');MUS.duck(1200);
+  const toCg=()=>{if(st.noMem){end();return}if(UI._skipCg){toAfter();return}phase='cg';clearInterval(timer);$('vnBox').style.display='none';$('vnSpr').style.opacity=0;imgs=memImgs(key);ci=0;sfx('rare');MUS.duck(1200);
    const cap=()=>{$('vnCap').innerHTML=`✦ New Memory ✦<br><span style="font-size:15px;color:var(--bone)">${esc(charOf0(st.w))} — ${esc(st.t)}${imgs.length>1?` · ${ci+1}/${imgs.length}`:''}</span>`;const ml=$('vnMl');const ln=(st.m||[])[ci];if(ml){if(imgs.length&&ln){const ch=charOf(st.w);ml.innerHTML=`<b style="color:${ch?ch.col:'#ffd7a0'}">${esc(charOf0(st.w))}</b>“${esc(ln)}”`;ml.className='vml on';try{ml.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'})}catch(e){}}else ml.className='vml'}};cap();$('vnCap').className='vcap on';
    if(imgs.length){$('vnCg').style.backgroundImage=`url(${imgs[0]})`;$('vnCg').className='vcg on';setTimeout(()=>{FX.stars(innerWidth/2,innerHeight/2,26,'255,215,140',innerWidth*.4);FX.rays(innerWidth/2,innerHeight/2,'255,200,140',1.4,innerWidth)},300)}
    else{$('vnPh').innerHTML=`<div style="font-size:38px">♥</div><div>This memory has <b>${MEMN} image slots</b> (S_${key}_1 … S_${key}_${MEMN}) — 0 uploaded.<br>One prompt for all ${MEMN}: run it with different seeds, then pick up to ${MEMN} images at once. Tap the scene to flip through them.</div><div class="memslots">${Array.from({length:MEMN},(_,i)=>`<span>${i+1}</span>`).join('')}</div><button class="btn sm ghost" id="vnPr">View prompt</button><button class="btn sm" id="vnUp">Upload up to ${MEMN} images</button><div class="note">Tap outside to continue</div>`;$('vnPh').className='vph on';
@@ -2261,7 +2261,7 @@ Object.keys(CLS_EMB).forEach(k=>ua('ui_cls_'+k,'Class emblem · '+CLS[k].n,'clea
 const REL_SUBJ={ember_heart:'a plump heart-shaped red velvet cushion with gold piping',first_spark:'a single golden match flame with a tiny star spark',squire_seal:'a red wax seal stamped with a small shield',bookmark:'a burgundy silk ribbon bookmark with a gold tassel',thorn_ring:'a gold ring wrapped in a thorny rose vine',healing_bell:'a brass hotel service bell with a green sparkle',greed_ring:'a gilded tip jar overflowing with gold coins',whetstone:'a whetstone with a small blade and sparks',combo_charm:'three linked gold rings in a row',spell_echo:'a blue glowing spell card with ripple rings',soul_lantern:'a small brass lantern holding a violet soul flame',early_crown:'a small gold crown with a tiny clock in front',evo_flame:'a flame shaped like an upward arrow, orange-gold',shield_icon:'a white-gold holy shield icon with a halo',grave_bloom:'a white lily growing from a small tombstone',dragon_scale:'a single glossy orange dragon scale',vampire_fang:'two white fangs with a single red drop',third_blessing:'a gold medallion with three stars',ward_banner:'a silver banner on a pole with a shield emblem',storm_cloak:'a dark cloak billowing with a small lightning bolt',phoenix:'a single fiery phoenix feather',golden_heart:'a faceted golden heart gem with a soft glow',war_drum:'a red and gold war drum with crossed drumsticks'};
 const REL_COL={ember_heart:'crimson red',first_spark:'bright yellow',squire_seal:'deep red wax',bookmark:'burgundy and gold',thorn_ring:'dark green thorns with a pink rose',healing_bell:'mint green',greed_ring:'shiny gold coins',whetstone:'steel grey with orange sparks',combo_charm:'turquoise',spell_echo:'electric blue',soul_lantern:'violet',early_crown:'gold with a white clock face',evo_flame:'orange',shield_icon:'white and pale gold',grave_bloom:'white lily on grey stone',dragon_scale:'ember orange-red',vampire_fang:'white with a red drop on black',third_blessing:'sky blue with three gold stars',ward_banner:'silver and royal blue',storm_cloak:'dark navy with a yellow lightning bolt',phoenix:'flame red to gold gradient',golden_heart:'faceted rose-gold',war_drum:'red and brass'};
 Object.keys(RELICS).forEach(r=>ua('ui_relic_'+r,'Keepsake · '+RELICS[r].n,'clear','1024×1024 (1:1)','Icon of the “'+RELICS[r].n+'” Keepsake (shop, rewards, battle bar).',UI_ICON,'Object: '+(REL_SUBJ[r]||RELICS[r].n)+'. Main color: '+(REL_COL[r]||'gold')+' — keep that color dominant so this icon is recognisable at 40 px next to the other Keepsakes. Same set style for all Keepsake icons: the object sits on a small round dark disc with one thin gold ring.'));
-[['floors','Floors','a grand staircase with an art-deco elevator dial above it','champagne gold'],['deck','Deck','three fanned playing cards','sapphire blue'],['relics','Keepsakes','an open jewelry box with a glowing gem','emerald green'],['shop','Shop','a brass concierge bell','amber orange'],['mem','Album','an open leather-bound photo album with a small heart-shaped locket resting on the pages','rose pink'],['guests','Guest Wing','an ornate brass room key with a velvet tassel','burgundy red'],['ledger','Ledger of Debts','an old ledger book bound with a broken chain, a small brass scale on top','frost blue and silver'],['farm','Farm & Kitchen','a wheat sheaf crossed with a wooden spoon over a little copper pot','fresh leaf green'],['studio','Image Studio','a small easel with a painting and a brush','violet']].forEach(([k,n,s,c])=>ua('ui_menu_'+k,'Menu icon · '+n,'clear','1024×1024 (1:1)','Icon next to “'+n+'” on the home menu.',UI_ICON,'Icon: '+s+'. Same set style for all nine menu icons: a rounded-square badge with one gold rim, but each icon has its OWN main color so they are told apart at a glance — this one is mostly '+c+' (badge face tinted '+c+').'));
+[['floors','The Floors','a grand staircase with an art-deco elevator dial above it','champagne gold'],['deck','Deck','three fanned playing cards','sapphire blue'],['relics','Keepsakes','an open jewelry box with a glowing gem','emerald green'],['shop','Night Market','a brass concierge bell with a small lantern','amber orange'],['mem','Chronicle','an open leather-bound storybook with a ribbon bookmark and a small heart-shaped locket resting on the pages','rose pink'],['guests','Guest Wing','an ornate brass room key with a velvet tassel','burgundy red'],['ledger','Collector\'s Ledger','an old ledger book bound with a broken chain, a small brass scale on top','frost blue and silver'],['farm','Hearth & Harvest','a wheat sheaf crossed with a wooden spoon over a little copper pot','fresh leaf green'],['studio','Image Studio','a small easel with a painting and a brush','violet']].forEach(([k,n,s,c])=>ua('ui_menu_'+k,'Menu icon · '+n,'clear','1024×1024 (1:1)','Icon next to “'+n+'” on the home menu.',UI_ICON,'Icon: '+s+'. Same set style for all nine menu icons: a rounded-square badge with one gold rim, but each icon has its OWN main color so they are told apart at a glance — this one is mostly '+c+' (badge face tinted '+c+').'));
 const UI_BY=Object.fromEntries(UIA.map(u=>[u.id,u]));
 /* extend slot list & prompts */
 const _allSlots=allSlots;allSlots=function(){const s=_allSlots();s.unshift('BG_lobby');return s.concat(UIA.map(u=>u.id))};
@@ -2321,7 +2321,7 @@ UI.promptModal=function(s){const p=promptFor(s);const gpt=p.tool==='gpt';const i
 /* studio: UI tab + lobby + alpha previews */
 const _renderStudio=UI.renderStudio;UI.renderStudio=function(){_renderStudio();const tabs=document.querySelector('#stuBody .tabs');if(tabs&&!tabs.querySelector('[data-ui]')){const b=document.createElement('button');b.className='tab'+(UI.stuTab==='ui'?' on':'');b.dataset.ui=1;b.textContent='UI (ChatGPT)';b.onclick=()=>{UI.stuTab='ui';UI.renderStudio()};tabs.insertBefore(b,tabs.children[4]||null)}
  const L=$('stuList');if(UI.stuTab==='ui'){document.querySelectorAll('#stuBody .tabs .tab').forEach(t=>t.classList.toggle('on',!!t.dataset.ui));L.innerHTML=`<div class="dbox"><b>UI art for ChatGPT</b><br>These assets need transparent PNGs or exact shapes that WAI can't draw. Every slot is optional — without an image the game keeps its built-in look. Tap <b>Prompt</b> for the exact size, transparency and copy-ready prompt.</div>`;
-  const groups=[['Core UI',UIA.filter(u=>!/^(ui_(relic|cls|menu)_|fx_|lz_)/.test(u.id))],['Battle effects (optional)',UIA.filter(u=>u.id.startsWith('fx_'))],['Class emblems',UIA.filter(u=>u.id.startsWith('ui_cls_'))],['Home menu icons',UIA.filter(u=>u.id.startsWith('ui_menu_'))],['Keepsake icons',UIA.filter(u=>u.id.startsWith('ui_relic_'))],['Farm & Kitchen (optional)',UIA.filter(u=>u.id.startsWith('lz_'))]];
+  const groups=[['Core UI',UIA.filter(u=>!/^(ui_(relic|cls|menu)_|fx_|lz_)/.test(u.id))],['Battle effects (optional)',UIA.filter(u=>u.id.startsWith('fx_'))],['Class emblems',UIA.filter(u=>u.id.startsWith('ui_cls_'))],['Home menu icons',UIA.filter(u=>u.id.startsWith('ui_menu_'))],['Keepsake icons',UIA.filter(u=>u.id.startsWith('ui_relic_'))],['Hearth & Harvest (optional)',UIA.filter(u=>u.id.startsWith('lz_'))]];
   groups.forEach(([n,l])=>{L.insertAdjacentHTML('beforeend',`<div class="sec">${n} <span class="note">${l.filter(u=>IMGS[u.id]).length}/${l.length}</span></div>`);l.forEach(u=>L.appendChild(UI.slotRow(u.id)))})}
  if(UI.stuTab==='bg'&&!L.querySelector('[data-lobby]')){const r=UI.slotRow('BG_lobby');r.dataset.lobby=1;L.insertBefore(r,L.firstChild)}
  L.querySelectorAll('.slot').forEach(r=>{const code=r.querySelector('small');const s=code&&code.textContent;if(s&&UI_BY[s]&&UI_BY[s].kind!=='opaque'){const th=r.querySelector('.th');th.classList.add('alpha');if(IMGS[s]){th.classList.add('has');th.style.background=`url(${IMGS[s]}) center/contain no-repeat,#2a2326 ${CHK} 0 0/10px 10px`}}})};
@@ -3033,7 +3033,7 @@ const _gal21=UI.gallery;UI.gallery=function(){_gal21.apply(UI,arguments);const b
 .ledc.lock{filter:grayscale(.8) brightness(.6)}.ledc.ready .lb{background:#7a2238;border-color:#ff8fb0}
 .ledc.free .lb{background:#2c4a2c;border-color:#8fd08f}
 </style>
-<section class="scr" id="ledS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Ledger of Debts</h2><span class="cur" id="ledCur"></span></div><div class="body" id="ledBody"></div></section>
+<section class="scr" id="ledS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>The Collector's Ledger</h2><span class="cur" id="ledCur"></span></div><div class="body" id="ledBody"></div></section>
 <script>
 /* ===== Ledger of Debts: Rescue side stories (v15) ===== */
 const RESCUE=[{"id": "r01", "n": "Briar", "t": "The Shepherd's Daughter", "cls": "sw", "gate": "c0n4", "cost": 150, "place": "Ashgate slave market", "look": "short messy wheat-blonde hair, amber eyes, freckles, sun-tanned skin, plain undyed linen dress, leather cord bracelet", "k": "R0a", "s1": ["l|Page one of the Ledger. \"Item: one shepherd's daughter, Ashgate market. Debt: her village's winter grain. Collected.\" He wrote people down like sacks of flour.", "n|The market smelled of wet straw and iron. She stood at the end of the line with a frost-white sigil fading on her neck — the Collector's mark, and nobody left to collect.", "r01|You're not the frost man. He had gloves. You have... a ledger page.", "p|I have her debt. Your village's grain. I'm paying it.", "r01|...What do you want for it?", "p|Nothing. The paper is yours. Burn it if you like.", "n|She held the page for a long time. Then she tore it in half, very carefully, as if it might bite.", "r01|My name is Briar. Not \"item one.\" Briar."], "s2": ["n|Briar slept in the stables the first three nights. She said beds made her nervous — too soft, too much like a trap.", "r01|The sheep in your garden don't know they're free either. They still wait at the gate.", "p|They're not sheep, Briar. They're hedges shaped like sheep.", "r01|(laughing — the first time) Gods. I've been talking to bushes.", "n|But when the fog came up the drive that evening, I saw her flinch. The cold remembered her. The mark on her neck had faded, not gone.", "r01|It still calls me. Like a bell only I can hear. If I stand near the fire it goes quiet.", "p|Then stand near the fire. As long as you like. That's not a debt either."], "title": "Where the Fire Is", "s": "hayloft at night, sitting in the straw, lantern light, simple linen shift, hair messy, blushing, shy smile, looking at viewer, warm golden light", "L": ["n|She found me on the hayloft ladder after midnight, lantern in one hand, the other hand shaking a little.", "r01|I'm not here because I owe you. I want that said before anything. I don't owe you anything.", "p|You don't.", "r01|Good. Then this is mine. My choice. (she sets the lantern down) The bell is quiet when you're close. I want to know what else goes quiet.", "n|The straw rustled. The lantern burned low, and neither of us got up to trim it."], "m": ["I chose this. Say it back to me — I like hearing it.", "Your hands are warm. Mine are always cold. Not tonight.", "Shepherds sleep in haylofts. I never thought I'd like it again.", "The bell's gone quiet. Completely quiet.", "Don't laugh — I've never been kissed by someone who asked first.", "Stay until the lantern dies. Then stay a bit longer.", "Briar. Say my name again. Not \"item one.\" Briar."], "a": ["r01|(picking straw out of her hair) I milked the goats already. Don't look so surprised — I'm a shepherd.", "p|You're free. You don't have to work.", "r01|I know. That's why it felt good. (she grins) Breakfast is on me, Proprietor."], "mi": "hayloft at morning, sunlight through wooden slats, picking straw out of her hair, linen dress, bright grin, dust motes"}, {"id": "r02", "n": "Rosalind", "t": "The Lady in the Tower", "cls": "fo", "gate": "c1n4", "cost": 180, "place": "House Vane's glass tower", "look": "long wavy auburn hair, green eyes, pale skin, high-collared dark green silk gown, pearl earrings, slender", "k": "R0b", "s1": ["l|\"Item: the hand in marriage of Lady Rosalind Vane. Sold by her own father to cover his gambling debts. Collected — pending delivery.\" Pending. She has been waiting in that tower for three years.", "n|House Vane kept her in a glass tower full of orchids. Beautiful, warm, locked from the outside. The key hung on her father's belt.", "r02|If you're the buyer, you're late, and I've prepared a speech about it.", "p|I bought the contract. Not you. I'm tearing it up in front of your father.", "r02|...He'll say you insulted him.", "p|He can say it from the street. I bought his house's debts too.", "n|Lord Vane went very red, then very pale. Rosalind went to the window and watched the glass door swing open on its own.", "r02|Three years. I had a speech for this as well. I don't remember a word of it."], "s2": ["n|Rosalind moved into the Greenhouse Suites and immediately began correcting everyone's pruning.", "r02|You're cutting above the node. Above. Do you want the rose to die of embarrassment?", "p|I thought you'd rest a little.", "r02|I rested for three years. I counted the panes. Four hundred and twelve. (her voice cracks, just once) I would very much like to be busy now.", "n|At night I found her in the cold corridor, standing perfectly still, staring at nothing. The fog had found the hollow places that tower left in her.", "r02|I keep forgetting which side of the door I'm on. Isn't that ridiculous?", "p|You're on this side. Here — hold my hand until you're sure."], "title": "Four Hundred and Twelve Panes", "s": "moonlit greenhouse at night, orchids, sitting on a garden bench, green silk nightgown, hair down, blushing, soft smile, looking at viewer, moonlight through glass roof", "L": ["r02|I counted again tonight. The panes in your greenhouse. I stopped at forty. I didn't need to count anymore.", "p|What happened at forty?", "r02|I realised the door behind me was open, and I was staying anyway. Because I wanted to.", "r02|(she steps close, very formal, very red) Proprietor. I have prepared a speech.", "p|Do you remember it?", "r02|Not one word. (she kisses me instead) That was the speech.", "n|The orchids kept their own counsel. The moon moved across four hundred and twelve panes, and nobody counted."], "m": ["I'm not counting anything tonight. Not panes, not hours.", "My father sold my hand. I'm giving it. There's a difference.", "You're blushing. Good. I refuse to be the only one.", "The door is open. I checked. I'm staying.", "Orchids bloom in the dark if you're patient with them.", "Say my name without \"Lady\" in front of it.", "Three years in glass. One night with you. I'd call that even."], "a": ["r02|(already dressed, pruning shears in hand) You slept through sunrise. The roses did not.", "p|Do you ever slow down?", "r02|Last night I did. Don't get used to it. (a small, private smile) Actually — do."], "mi": "greenhouse at morning, sunlight, holding pruning shears, green dress, hair loosely tied, small private smile, roses"}, {"id": "r03", "n": "Aveline", "t": "The Princess of Carrowmere", "cls": "ha", "gate": "c2n4", "cost": 220, "place": "a border tavern", "look": "long platinum blonde hair in a loose braid, ice-blue eyes, faded royal-blue dancer's dress, tarnished silver circlet, graceful", "k": "R0c", "s1": ["l|\"Item: the crown debt of Carrowmere. Kingdom fallen. Heir collected: one princess, assigned to labour until the debt is paid.\" The sum is larger than the kingdom ever was.", "n|The tavern at the border was loud and cheap. On the table in the middle, a woman with a tarnished circlet danced like she was still in a palace — chin up, eyes on nothing.", "r03|One copper a dance. Two if you want me to smile. I don't recommend it; it's not a good smile.", "p|I want to pay the crown debt of Carrowmere.", "r03|(she stops) That isn't funny.", "p|It isn't a joke. It's done. You owe no one.", "n|The tavern went quiet. She stepped down from the table like a queen stepping off a throne — slowly, so no one would see her knees shake.", "r03|Then I am Aveline again. Not \"the girl on the table.\" Thank you, stranger. I will repay you in—", "p|You won't. That's the point."], "s2": ["n|Aveline took to the Dawn Chapel. She did not pray. She sat in the light and practiced being nobody's.", "r03|My whole life someone owned my time. Tutors. Courtiers. Then the tavern keeper. What does one do with an afternoon?", "p|Whatever you want.", "r03|That's the most terrifying sentence I've ever heard.", "n|When the chapel lamps flickered and the fog pressed at the windows, she began, without thinking, to dance — the tavern dance, the paid one. Her eyes went grey and empty.", "p|Aveline. Aveline — look at me. Nobody is paying. You can stop.", "r03|(blinking, breathless) ...I didn't even notice I'd started. It lives in my feet."], "title": "A Dance Nobody Paid For", "s": "royal bedchamber at night, candlelight, sitting on the edge of a canopy bed, simple white nightgown, braid undone, blushing, gentle smile, looking at viewer", "L": ["r03|I want to dance again. Just once. For no copper and no crown.", "n|There was no music. She hummed a Carrowmere waltz under her breath and put my hand on her waist.", "r03|You're terrible at this. Good. Then I'm leading.", "p|Where are we going?", "r03|(stopping at her own door, smiling for real this time) Somewhere I decided to go. Is that allowed?", "n|The waltz ended where waltzes end. The candles finished it without us."], "m": ["This smile is free. You're the only one who's ever had it.", "A princess with no kingdom. Do you mind?", "I'm leading. You may follow.", "Carrowmere waltz. Three steps, then you hold me close.", "No crown tonight. Just me.", "I used to dance for coppers. I'm not dancing now.", "Stay. That's a request, not an order. I'm learning the difference."], "a": ["r03|(braiding her hair in the window light) I had a dream I was a queen again. I woke up and preferred this.", "p|A room in a hotel?", "r03|A morning that's mine. (she sets the circlet aside on the table) I think I'll leave that there today."], "mi": "bedchamber at morning, sitting by a window, braiding long platinum hair, white nightgown, silver circlet on the table, soft smile, morning light"}, {"id": "r04", "n": "Sabine", "t": "The Red Wall of the Cinder Pit", "cls": "dr", "gate": "c3n4", "cost": 250, "place": "the Cinder Pit arena", "look": "short crimson hair, golden eyes, small scar across the nose, tall, toned muscular body, leather gladiator armor over a sleeveless tunic, bracers", "k": "R0d", "s1": ["l|\"Item: one gladiator, Cinder Pit. Undefeated in forty bouts. Owned outright.\" Owned. He underlined it twice.", "n|The crowd in the Cinder Pit screamed for blood. Sabine stood in the sand with a broken shield, refusing to give them any.", "r04|If you're next, pick up a sword. If you're a buyer, stand behind the gate like the others.", "p|I'm neither. I've bought out your contract. You're done.", "r04|Done? (she laughs, hard) Done is what they say when they drag you out by the ankles.", "p|Then walk out. On your own feet. Through the front.", "n|She looked at the gate. At the crowd. At me. Then she dropped the broken shield in the sand and walked — and the crowd, stupidly, cheered."], "s2": ["n|Sabine took over the Ember Baths' training yard and broke three practice dummies before breakfast.", "r04|Forty bouts. Forty times I won so I could live until the next one. Nobody ever asked if I wanted to fight.", "p|Do you?", "r04|...I don't know. That's what's killing me. I don't know what I am if I'm not winning.", "n|When the fog rolled through the steam that night, she drew her sword at nothing and stood guard until her hands went white.", "p|Sabine. There's no one to beat. Put it down.", "r04|If I put it down, the cold gets in. (quieter) ...Stand where I can see you, then. That helps."], "title": "The Forty-First Bout", "s": "hot spring bath at night, steam, lanterns, sitting on smooth rocks wrapped in a towel, wet crimson hair, blushing, confident grin, looking at viewer", "L": ["r04|I figured it out. What I want. It took a week and too many dummies.", "p|And?", "r04|I want something I don't have to win. (she sits beside me at the edge of the bath) Can you give me that?", "p|I can try.", "r04|Don't try. Just... stay. Let me lose for once. Somewhere it doesn't hurt.", "n|The steam rose. The forty-first bout ended without a winner, which she said was the best result she had ever had."], "m": ["No crowd. No gate. Just you. I can work with that.", "You don't have to be gentle. You don't have to be rough. Just be here.", "Forty wins. This is the first time I didn't want to.", "Scars? Plenty. You can count them. Slowly.", "Hah — you're blushing. I win that one.", "My hands only know swords. Teach them something else.", "Stay where I can see you. It helps."], "a": ["r04|(stretching by the bath, steam curling) I slept six hours straight. Do you know the last time I did that?", "p|Before the Pit?", "r04|Never. (a sheepish grin) Breakfast. I'll even let you win the race to the kitchen."], "mi": "hot spring at morning, steam, sitting on rocks, wrapped in a towel, stretching arms, crimson hair damp, sheepish grin, morning light"}, {"id": "r05", "n": "Mirela", "t": "The Aerialist Without a Net", "cls": "ru", "gate": "c4n4", "cost": 280, "place": "a travelling circus at the edge of the fog", "look": "long curly black hair in a high ponytail, violet eyes, gold hoop earrings, slender athletic body, sequined violet aerialist leotard with sheer sleeves, ribbon wraps on her wrists", "k": "R0e", "s1": ["l|\"Item: one aerialist, bound to the Last Caravan by a contract signed in her own blood. She performs without a net — the ringmaster sold the net to pay his share.\" Valdris kept the receipt for the net. Of course he did.", "n|The circus tent sagged in the fog. High above the empty seats, a woman walked a wire with nothing underneath her but sawdust and a long way down.", "r05|Show's over, stranger. Unless you're the ringmaster. Then the show is never over.", "p|Come down. I've bought your contract. It's burning in his lamp as we speak.", "r05|(laughing, still on the wire) Everyone wants me to come down. Nobody ever offers a ladder.", "n|I didn't have a ladder. I had a rope and a stubborn streak. I held the rope steady while she climbed down it, hand over hand, refusing all the way to look grateful.", "r05|Mirela. Remember it. I've been \"the girl on the wire\" for eleven years."], "s2": ["n|Mirela strung a practice wire across the Starlit Library, between two bookcases, and walked it every morning above the readers' heads.", "r05|Don't look so nervous. I've fallen before. Once. You learn to land.", "p|There's no net under that wire either.", "r05|There never is. That's the trick — you stop thinking about it.", "n|But on the cold nights she froze halfway across, eyes cloudy, the fog gathering below her like an audience that wanted her to fall.", "p|Mirela. Look at me, not down. Walk to my voice.", "r05|(reaching the end, shaking) ...You stood underneath the whole time. You know you couldn't have caught me.", "p|I know. I stood there anyway."], "title": "The Net", "s": "circus caravan wagon at night, lanterns, colorful silk curtains, sitting on cushions, loose violet robe, curly black hair down, gold earrings, blushing, playful smile, looking at viewer", "L": ["r05|I bought something today. With my own coin, the first I've ever earned for myself.", "p|What was it?", "r05|A net. (she laughs) I hung it under my wire. And then I realised I didn't want to practice tonight.", "r05|Eleven years with nothing under me. (she takes my hands) Tonight I want to fall. Just a little. Somewhere soft. On purpose.", "n|She blew out the lantern herself. For once, the girl on the wire let someone else hold the rope."], "m": ["No wire tonight. Both feet on the ground. Well — mostly.", "You stood under my wire every morning. Did you think I didn't notice?", "Ribbons off. Ponytail down. Aerialist off duty.", "I'm falling. Slowly. Don't you dare catch me yet.", "Eleven years of balance. You're ruining it. Keep going.", "This is the softest landing I've ever had.", "Hold the rope. Hold me. Same thing tonight."], "a": ["r05|(hanging upside down from the wagon's rafters, grinning) Morning! Don't panic, I do this to wake up.", "p|Every morning?", "r05|Every morning. (she flips down and lands lightly) But today the net's under me. Funny — I can walk the wire better knowing it's there."], "mi": "inside a circus wagon at morning, hanging upside down from a rafter by her knees, grinning, curly black hair falling, loose violet top, sunlight through canvas"}, {"id": "r06", "n": "Corinne", "t": "The Knight in the Debtors' Prison", "cls": "bl", "gate": "c5n4", "cost": 320, "place": "the Debtors' Tower", "look": "shoulder-length dark brown hair, steel-grey eyes, tall, worn padded gambeson, leather belt, stern face, beauty mark", "k": "R0f", "s1": ["l|\"Item: Corinne de Marsac, former captain of the Ballroom guard. Disgraced. Her sword and name pawned to cover her brother's debts. Collected.\" She took his debts so he could run.", "n|The Debtors' Tower kept its prisoners in the dark and let them pay for candles. Corinne had no candle. She sat with her back very straight, as if inspection might come.", "r06|If you're here to gloat, the queue begins at the stairs.", "p|I'm here with your sword. And your name. Both redeemed.", "r06|(she doesn't move) My brother?", "p|Gone over the border. Safe. His debts are paid too.", "n|She stood. She took the sword in both hands and bowed her forehead to the hilt — a knight's oath, given to nobody in particular.", "r06|I swore once to serve the Ballroom. That oath died with it. I won't swear another to you.", "p|Good. I didn't buy a knight. I bought you a door."], "s2": ["n|Corinne walked the Ballroom every night at the old patrol hour, though no one had ordered her to.", "r06|Habit. Thirteen years of rounds. My feet don't know how to be off duty.", "p|You could sit with me instead.", "r06|And do what?", "p|Nothing. That's the whole idea.", "r06|...That sounds like a punishment. (a pause, then she sits, stiffly) Five minutes.", "n|It was an hour. Halfway through, the fog slid across the dance floor and she reached for the sword she had left in her room — and found my hand instead, and held it."], "title": "Off Duty", "s": "candlelit bedroom at night, sword hung on the wall, sitting on the bed, loose white shirt, hair down, stern face softening, blushing, looking at viewer", "L": ["r06|I hung my sword on your wall. Do you understand what that means where I come from?", "p|Tell me.", "r06|It means I'm not on duty. Not guarding anything. Not owed and not owing. (she unbuckles her belt and sets it down neatly) It means I chose the room.", "p|And did you?", "r06|Thirteen years I stood outside doors. (she closes this one behind her) Let me be on the right side of one.", "n|The candle burned. The sword stayed on the wall. For one night, the captain of nothing kept no watch at all."], "m": ["Off duty. Say it to me — I need to hear an order I like.", "I'm not good at soft. Be patient.", "You may call me Corinne. Only you. Only tonight. ...All right, always.", "The sword stays on the wall. I stay here.", "Don't look at me like that. I'll forget my posture.", "Thirteen years of rounds. This is the best post I've ever had.", "Hold my hand. My right hand doesn't know what to do without a hilt."], "a": ["r06|(already making the bed with military corners) I overslept. By twenty minutes. Unforgivable.", "p|Who's going to punish you?", "r06|(she stops, then laughs — a short, surprised sound) No one. Gods. No one at all."], "mi": "bedroom at morning, making the bed neatly, loose white shirt, dark brown hair tied back, surprised laugh, sword on the wall, sunlight"}, {"id": "r07", "n": "Elodie", "t": "The Songbird in the Music Box", "cls": "sh", "gate": "c6n4", "cost": 360, "place": "a gilded cage in the Moonless Cellar", "look": "long silver-white hair, pale golden eyes, black lace gown, black ribbon choker, delicate, pale skin", "k": "R0g", "s1": ["l|\"Item: one songstress. Kept in the music box room for my private evenings. Do not let her stop singing — if she stops, she fades.\" His handwriting got gentle there. That frightens me more than anything else in this book.", "n|The cage was gilded and tall as a room. She sang inside it, the same three songs, while the fog licked the bars and never quite came in.", "r07|You're not him. He always asked for the second song first.", "p|What happens if you stop?", "r07|I don't know. I've never been allowed to find out.", "p|The cage is paid for. The key is yours. You can stop.", "n|She stopped. The silence was enormous. The fog leaned in — and found me standing in the doorway, warm as a hearth, and leaned back out.", "r07|...I'm still here. (she touches her own throat, amazed) I'm still here and I'm not singing."], "s2": ["n|Elodie spent her days in the quietest room of the Meridian, practicing silence the way others practice scales.", "r07|Do you know what I hear when I don't sing? Clocks. Rain. Mina humming in the corridor. You, walking — you walk unevenly.", "p|I do not.", "r07|Left foot heavier. I've listened to you for nine days.", "n|But on the cold nights she grew thin and translucent at the edges, and the old songs crept back into her breath without permission.", "r07|He was right about one thing. Something has to keep me here. (she looks at me, uncertain) It doesn't have to be a song, does it?", "p|No. It can be a person."], "title": "The Fourth Song", "s": "quiet music room at night, moonlight, sitting on a piano bench, black lace nightgown, silver hair down, blushing, soft smile, looking at viewer, candles", "L": ["r07|I wrote a fourth song. No one asked for it. That's why I wrote it.", "p|Will you sing it for me?", "r07|No. (she smiles) I'll sing it with you. It only has one verse. The rest we'll have to make up.", "n|She sat at the piano and played one verse, and then she stopped, and the silence that followed was not empty at all.", "r07|Do you hear that? It's the best part.", "n|The candles guttered. The fourth song went on without music, and the fog stayed far, far away."], "m": ["No song tonight. Just this. It's louder than any song.", "Your heartbeat is uneven too. Left side heavier. I like it.", "I'm not fading. Look — solid all the way through.", "Hum with me. Badly. I insist on badly.", "Nobody owns my voice now. I'm giving you some of it.", "This is the fourth song. It has no words.", "Stay until I fall asleep. I've never fallen asleep in silence before."], "a": ["r07|(sitting by the window, humming something new) It's morning and I didn't sing all night. And I'm still here.", "p|You're still here.", "r07|Then I'll sing now. Because I want to. Do you hear the difference? I can."], "mi": "music room at morning, sitting by the window, humming, black dress, silver hair messy, eyes closed, peaceful smile, sunlight"}, {"id": "r08", "n": "Yeva", "t": "The Frost Mint", "cls": "ne", "gate": "c6n8", "cost": 400, "place": "Valdris's private vault", "look": "long pale ice-blue hair, frost-white eyes, white fur-trimmed robes, silver ear cuffs, cool expression, tall", "k": "R0h", "s1": ["l|The last page. \"Item: the witch who mints my coins. Never to be sold. Never to be released.\" There is no price written. Only a cold fingerprint where it should be.", "n|The vault under the cellar was white with frost. In the middle, a woman pressed frost into coins with her bare hands — each coin a debt, each debt a person.", "r08|You're the heir. You've been buying back my coins all season. Do you know how many there are?", "p|I've been counting.", "r08|There are four thousand and nine. Each one is somebody's name. I made all of them. (her hands don't stop) He said if I stopped minting, the cold would take me instead.", "p|Then I'll pay your price, whatever it is.", "r08|There is no price for me. That's the cruelty of it.", "p|Then I'll invent one. Everything I earned this season. Every coin that isn't frost.", "n|I emptied the purse onto her table. Real gold, warm from my pocket. She stared at it — and for the first time in years, her hands went still."], "s2": ["n|Yeva would not leave the cellar at first. She said the warmth upstairs hurt like light after a long dark.", "r08|Every coin I melt, someone gets their name back. Did you know that? I can feel it. Like a stitch coming loose.", "p|Then we'll melt them together. One a night.", "r08|Four thousand nights?", "p|I'm not going anywhere.", "n|We melted one coin each evening over the Hearth fire. Each time, she stood a little closer to it. A little closer to me.", "r08|I made all those chains, and you're cutting them one by one. Why don't you hate me?", "p|Because you stopped. That's the hardest part. You already did it."], "title": "The Four Thousand and Tenth Coin", "s": "hotel suite at night, fireplace, sitting on a fur rug by the fire, white silk robe, long ice-blue hair down, flushed cheeks, faint smile, looking at viewer, warm firelight", "L": ["r08|I minted one last coin today. Not frost. Gold, warmed by the Hearth. (she presses it into my palm) It has my name on it.", "p|What does it buy?", "r08|Nothing. It's not payment. It's a gift. Do you understand the difference? I didn't, until you.", "n|She sat by the fire with me, her cold hands in mine, until they weren't cold anymore.", "r08|Four thousand and nine names. Tonight I want to hear only one. Say mine.", "n|I said it. The fire answered for both of us. The rest belongs behind a closed door."], "m": ["My hands are warm. Feel — warm all the way.", "I minted chains for years. Tonight I'm only holding you.", "Say my name. I gave away four thousand. I kept this one.", "The fire doesn't hurt anymore. Strange.", "Frost-witch. You're melting me. Slowly. Keep going.", "This coin is yours. Don't spend it. Ever.", "The four thousand and tenth. The only one I made for love."], "a": ["r08|(by the fireplace, melting the night's coin with a calm smile) Three hundred and twelve to go... no. I've stopped counting.", "p|Why?", "r08|Because counting is what he did. I'd rather just — live. One coin a night. One morning at a time."], "mi": "hotel suite at morning, sitting by the fireplace, white robe, ice-blue hair loose, holding a small gold coin, calm smile, morning light and embers"}];
@@ -3066,17 +3066,17 @@ UI.renderLedger=function(){$('ledCur').textContent=`✦ ${SAVE.gold}`;const b=$(
  b.innerHTML=h;b.querySelectorAll('.ledc').forEach(c=>c.onclick=()=>UI.ledgerTap(R_BY[c.dataset.r]))};
 UI.ledgerTap=function(r){const S=rState(r);const back=()=>{UI.renderLedger();UI.go('ledS')};
  if(S.st===0){sfx('error');toast(rGateTxt(r)+' first');return}
- if(S.st===1){UI.confirm(`Pay ${r.n}'s debt — ✦ ${r.cost} gold?<br><small>She will owe you nothing.</small>`,()=>{if(SAVE.gold<r.cost){sfx('error');toast(`Not enough gold — try Leisure for a little extra`);return}SAVE.gold-=r.cost;rSave()[r.id]={w:SAVE.wins};persist();sfx('coin');try{FX.confetti&&FX.confetti(30)}catch(e){}UI.vn(r.k+'1',back)});return}
+ if(S.st===1){UI.confirm(`Pay ${r.n}'s debt — ✦ ${r.cost} gold?<br><small>She will owe you nothing.</small>`,()=>{if(SAVE.gold<r.cost){sfx('error');toast(`Not enough gold — Hearth & Harvest can earn a little extra`);return}SAVE.gold-=r.cost;rSave()[r.id]={w:SAVE.wins};persist();sfx('coin');try{FX.confetti&&FX.confetti(30)}catch(e){}UI.vn(r.k+'1',back)});return}
  if(S.next){UI.vn(r.k+S.next,back);return}
  if(S.wait){sfx('error');toast(`Give her time — win ${S.wait} more battle${S.wait>1?'s':''}`);return}
  // all done: replay menu
  UI.modal(`<h3>${esc(r.n)}</h3><p class="note">${esc(r.t)}</p><div class="mrow" style="flex-direction:column;gap:8px">${['The Ransom','Learning to Be Free',r.title].map((t,i)=>`<button class="btn ghost" data-rk="${r.k+(i+1)}">${i+1}. ${esc(t)}</button>`).join('')}<button class="btn" onclick="UI.closeModal()">Close</button></div>`);
  document.querySelectorAll('[data-rk]').forEach(x=>x.onclick=()=>{UI.closeModal();UI.vn(x.dataset.rk,back)})};
 /* home button */
-(()=>{const gw=document.getElementById('btnGuests');if(gw&&!document.getElementById('btnLedger')){const bt=document.createElement('button');bt.className='btn ghost';bt.id='btnLedger';bt.setAttribute('onclick','UI.ledger()');bt.textContent='⚖ Ledger of Debts';bt.onclick=()=>UI.ledger();gw.after(bt)}})();
+(()=>{const gw=document.getElementById('btnGuests');if(gw&&!document.getElementById('btnLedger')){const bt=document.createElement('button');bt.className='btn ghost';bt.id='btnLedger';bt.setAttribute('onclick','UI.ledger()');bt.textContent='⚖ Collector\'s Ledger';bt.onclick=()=>UI.ledger();gw.after(bt)}})();
 /* Image Studio: story tab group */
 const _rs22=UI.renderStudio;UI.renderStudio=function(){_rs22.apply(this,arguments);if(UI.stuTab!=='story')return;const L=$('stuList');
- L.insertAdjacentHTML('beforeend',`<div class="stugrp">Ledger of Debts<small>Rescue stories — paid from the Ledger menu. Parts 1–2 use her story sprite; part 3 has memories + morning after</small></div>`);
+ L.insertAdjacentHTML('beforeend',`<div class="stugrp">The Collector's Ledger<small>Rescue stories — paid from the Ledger menu. Parts 1–2 use her story sprite; part 3 has memories + morning after</small></div>`);
  RESCUE.forEach(r=>L.appendChild(UI.memRow(r.k+'3')));typeof stuBadges==='function'&&stuBadges()};
 </script>
 <style>
@@ -3150,7 +3150,7 @@ const _rs22=UI.renderStudio;UI.renderStudio=function(){_rs22.apply(this,argument
 .kings button:active{transform:scale(.94)}
 .khud{display:flex;justify-content:space-between;font-size:13px;color:#dcc;margin-bottom:6px}
 </style>
-<section class="scr" id="leiS"><div class="hdr"><button class="back" onclick="UI.leiBack()">‹</button><h2>Leisure</h2><span class="cur" id="leiCur"></span></div><div class="body" id="leiBody"></div></section>
+<section class="scr" id="leiS"><div class="hdr"><button class="back" onclick="UI.leiBack()">‹</button><h2>Hearth &amp; Harvest</h2><span class="cur" id="leiCur"></span></div><div class="body" id="leiBody"></div></section>
 <script>
 /* ================= data ================= */
 const LZ_CROP={ // t = minutes, y = harvest yield, c = seed cost, p = sell price each, x = xp per harvest
@@ -3189,7 +3189,7 @@ const leiS=()=>{SAVE.lei=SAVE.lei||{day:'',got:0};if(SAVE.lei.day!==today()){SAV
 const freed=id=>typeof R_BY!=='undefined'&&R_BY[id]&&typeof rState==='function'&&rState(R_BY[id]).st===4;
 const leiCap=()=>LEI_CAP+(typeof RESCUE!=='undefined'?RESCUE.filter(r=>freed(r.id)).length*25:0);
 const capLeft=()=>Math.max(0,leiCap()-leiS().got);
-function leiGive(n){const L=leiS();const g=Math.min(capLeft(),Math.round(n));L.got+=g;if(g>0)SAVE.gold+=g;persist();return g}
+function leiGive(n){const L=leiS();const g=Math.min(capLeft(),Math.round(n));L.got+=g;if(g>0){SAVE.gold+=g;if(typeof lzEv==='function')lzEv('earn',g)}persist();return g}
 /* freed rescues help out */
 const LZ_HELP=[['r01','Briar','animals produce 20% faster'],['r02','Rosalind','crops grow 15% faster'],['r03','Aveline','dishes sell for 15% more'],['r04','Sabine','Rush Hour +8 s'],['r05','Mirela','pests appear half as often'],['r06','Corinne','orders pay 20% more'],['r07','Elodie','20% more customers'],['r08','Yeva','the till keeps selling for 24 h offline']];
 const hlp=id=>freed(id);
@@ -3202,7 +3202,7 @@ const lzIc=(k,big)=>{const im=IMGS['lz_'+k];const it=LZ_ALL[k]||LZ_REC[k]||LZ_AN
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'};
 const has=(need)=>{const b=FARM().barn;return Object.entries(need).every(([k,n])=>(b[k]||0)>=n)};
 const take=(need)=>{const b=FARM().barn;Object.entries(need).forEach(([k,n])=>{b[k]-=n;if(b[k]<=0)delete b[k]})};
-const addB=(k,n)=>{const b=FARM().barn;b[k]=(b[k]||0)+n};
+const addB=(k,n)=>{const b=FARM().barn;b[k]=(b[k]||0)+n;if(n>0){const f=FARM();f.life=f.life||{};f.life[k]=(f.life[k]||0)+n;if(typeof lzEv==='function')lzEv(LZ_CROP[k]?'harvest':'product',n,k)}};
 function floatAt(el,txt){try{const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='lzfloat';f.textContent=txt;f.style.left=(r.left+r.width/2-14)+'px';f.style.top=(r.top+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}catch(e){}}
 /* ================= farm: crops ================= */
 const growMs=s=>LZ_CROP[s].t*60000*(hlp('r02')?.85:1);
@@ -3237,26 +3237,26 @@ function mkOrder(){const items=unlockedItems();const n=1+Math.min(2,Math.floor(M
  const pool=LZ_WHO.concat(typeof RESCUE!=='undefined'?RESCUE.filter(r=>freed(r.id)).map(r=>r.n):[]);
  return {who:pool[Math.floor(Math.random()*pool.length)],line:LZ_LINE[Math.floor(Math.random()*LZ_LINE.length)],need,g:Math.round(val*1.6*(hlp('r06')?1.2:1))+5,x:Math.round(val/3)+3}}
 function ordTick(){const f=FARM();if(!f.oi){f.oi=1;while(f.ord.length<3)f.ord.push(mkOrder());f.ordT=0}while(f.ord.length<3&&Date.now()>=(f.ordT||0)){f.ord.push(mkOrder());if(f.ord.length>=3)break;f.ordT=Date.now()+15*60000}if(f.ord.length>=3)f.ordT=0}
-function deliver(i,el){const f=FARM(),o=f.ord[i];if(!has(o.need)){sfx('error');toast('Not enough in the barn yet');return}take(o.need);const g=leiGive(o.g);gainXp(f,o.x,'Farm');f.ord.splice(i,1);f.ordT=Date.now()+15*60000;sfx('coin');floatAt(el,g?`+${g} ✦`:'+xp');if(g<o.g)toast('Daily gold limit reached — XP still counts');ordTick();persist();UI.lzRender()}
+function deliver(i,el){const f=FARM(),o=f.ord[i];if(!has(o.need)){sfx('error');toast('Not enough in the barn yet');return}take(o.need);if(typeof lzEv==='function')lzEv('order',1);const g=leiGive(o.g);gainXp(f,o.x,'Farm');f.ord.splice(i,1);f.ordT=Date.now()+15*60000;sfx('coin');floatAt(el,g?`+${g} ✦`:'+xp');if(g<o.g)toast('Daily gold limit reached — XP still counts');ordTick();persist();UI.lzRender()}
 /* ================= restaurant ================= */
 const recMs=r=>LZ_REC[r].t*60000;
 const maxStove=()=>Math.min(4,2+Math.floor((Rz().lv-1)/3));
 const tables=()=>Rz().tab||2;
 const tablePrice=()=>Math.round(80*Math.pow(1.5,tables()-2));
 const saleEvery=()=>45000/(1+0.2*(tables()-2))/(hlp('r07')?1.2:1); // ms per serving
-const dishPrice=d=>Math.round(LZ_REC[d].p*(hlp('r03')?1.15:1)*(1+0.03*(Rz().lv-1)));
+const dishPrice=d=>Math.round(LZ_REC[d].p*(hlp('r03')?1.15:1)*(1+0.03*(Rz().lv-1))*(1+0.1*(typeof mastStars==='function'?mastStars(d):0)));
 /* customers buy from the counter over time — computed from timestamps, no background timer */
 function restTick(){const R=Rz();const now=Date.now();const lim=(hlp('r08')?24:8)*3600000;let from=Math.max(R.last,now-lim);const every=saleEvery();
  let n=Math.floor((now-from)/every);let sold=0;
  while(n>0&&R.cnt.length){const c=R.cnt[0];const k=Math.min(n,c.n);c.n-=k;n-=k;R.till+=k*dishPrice(c.d);sold+=k;R.xp+=k;if(c.n<=0)R.cnt.shift()}
  R.last=R.cnt.length?from+Math.floor((now-from)/every)*every:now;R.sold=(R.sold||0)+sold;
- let up=0;while(R.xp>=lvNeed(R.lv)){R.xp-=lvNeed(R.lv);R.lv++;up=1}if(up){sfx('win');toast(`Restaurant level ${R.lv}!`)}
+ let up=0;while(R.xp>=lvNeed(R.lv)){R.xp-=lvNeed(R.lv);R.lv++;up=1}if(up){sfx('win');toast(`Kitchen level ${R.lv}!`)}
  return sold}
 function tapStove(i,el){const R=Rz(),s=R.st[i];if(s===undefined)return;
  if(!s){UI.lzRecipe(i);return}
  if(Date.now()<s.t+recMs(s.d)){sfx('tap');toast(`${LZ_REC[s.d].n} — ${fmtT(s.t+recMs(s.d)-Date.now())} left`);return}
  const ex=R.cnt.find(c=>c.d===s.d);if(!ex&&R.cnt.length>=4){sfx('error');toast('The counter is full — wait for guests to eat');return}
- restTick();if(!R.cnt.length)R.last=Date.now();if(ex)ex.n+=LZ_REC[s.d].s;else R.cnt.push({d:s.d,n:LZ_REC[s.d].s});R.st[i]=null;sfx('coin');floatAt(el,`+${LZ_REC[s.d].s} ${LZ_REC[s.d].i}`);persist();UI.lzRender()}
+ restTick();if(!R.cnt.length)R.last=Date.now();if(ex)ex.n+=LZ_REC[s.d].s;else R.cnt.push({d:s.d,n:LZ_REC[s.d].s});R.mast=R.mast||{};R.mast[s.d]=(R.mast[s.d]||0)+1;if(typeof lzEv==='function')lzEv('cook',1,s.d);R.st[i]=null;sfx('coin');floatAt(el,`+${LZ_REC[s.d].s} ${LZ_REC[s.d].i}`);persist();UI.lzRender()}
 function collectTill(el){const R=Rz();restTick();if(R.till<=0){sfx('error');toast('The till is empty');return}if(!capLeft()){sfx('error');toast('Daily gold limit reached — the till keeps it for tomorrow');return}const g=leiGive(R.till);R.till-=g;sfx('coin');floatAt(el,`+${g} ✦`);persist();UI.lzRender()}
 /* ================= UI ================= */
 UI.leiTab='farm';
@@ -3267,7 +3267,7 @@ UI.leisure=function(){sfx('page');FARM();Rz();ordTick();restTick();UI.lzRender()
 UI.leiBack=function(){if(UI._kit&&UI._kit.on){UI.kitEnd(true);return}persist();UI.go('home')};
 const topHTML=(o,lab)=>`<div class="lz-top"><span class="lv">${lab} Lv ${o.lv}</span><div class="xb"><i style="width:${Math.min(100,o.xp/lvNeed(o.lv)*100)}%"></i></div><span class="cap">Today ✦ ${leiS().got}/${leiCap()}</span></div>`;
 UI.lzRender=function(){const t=UI.leiTab;$('leiCur').textContent=`✦ ${SAVE.gold}`;const b=$('leiBody');const sc=b.scrollTop;
- let h=`<div class="tabs">${[['farm','🌾 Farm'],['barn','📦 Barn & Orders'],['rest','🍲 Restaurant']].map(([k,v])=>`<button class="tab ${k===t?'on':''}" data-lt="${k}">${v}</button>`).join('')}</div>`;
+ let h=`<div class="tabs">${[['farm','🌾 Farm'],['barn','📦 Barn'],['rest','🍲 Kitchen']].map(([k,v])=>`<button class="tab ${k===t?'on':''}" data-lt="${k}">${v}</button>`).join('')}</div>`;
  if(t==='farm')h+=UI.lzFarm();else if(t==='barn')h+=UI.lzBarn();else h+=UI.lzRest();
  b.innerHTML=h;b.scrollTop=sc;
  b.querySelectorAll('[data-lt]').forEach(x=>x.onclick=()=>{if(UI._kit&&UI._kit.on)return;UI.leiTab=x.dataset.lt;sfx('tap');if(x.dataset.lt==='barn')ordTick();if(x.dataset.lt==='rest')restTick();UI.lzRender()});
@@ -3288,7 +3288,7 @@ UI.lzFarm=function(){const f=FARM();let h=topHTML(f,'Farm');
  h+=`</div><div class="lzbar"><button class="btn sm" id="lzHarv">🧺 Harvest all</button><button class="btn ghost sm" id="lzPlantAll">🌱 Plant all: ${LZ_CROP[f.last]?LZ_CROP[f.last].i:'🌾'}</button></div>`;
  h+=`<div class="lzsec">Animals <small>${f.pen.length}/${maxPen()}</small></div><div class="lzpen">${f.pen.map((a,i)=>`<div class="lza" data-an="${i}"></div>`).join('')}${f.pen.length<4*2?`<div class="lza add" id="lzBuyAni"><div class="ic">＋</div>Buy</div>`:''}</div>`;
  if(f.pen.length)h+=`<div class="lzbar"><button class="btn ghost sm" id="lzFeed">🥣 Feed & collect all</button></div>`;
- h+=`</div><p class="note">Tap a plot: plant → 💧 water once (−20% time) → shoo pests 🐛🌿 → harvest. Crops go to the Barn: sell them, fill orders, or cook them in the Restaurant.</p>`;
+ h+=`</div><p class="note">Tap a plot: plant → 💧 water once (−20% time) → shoo pests 🐛🌿 → harvest. Crops go to the Barn: sell them, fill orders, or cook them in the Kitchen.</p>`;
  h+=`<button class="btn ghost sm" id="lzHelp" style="width:100%">♥ Helpers from the Ledger (${LZ_HELP.filter(x=>hlp(x[0])).length}/8)</button>`;
  return h};
 UI.lzPlotLv=()=>{for(let l=FARM().lv;l<40;l++){const o=FARM().lv;FARM().lv=l;const m=maxPlots();FARM().lv=o;if(m>FARM().plots.length)return l}return 40};
@@ -3322,7 +3322,7 @@ UI.lzBuyPlot=function(){const f=FARM();if(f.plots.length>=maxPlots()){sfx('error
 UI.lzBuyAni=function(){const f=FARM();if(f.pen.length>=maxPen()){sfx('error');toast(`Pen full — more room at Farm Lv ${f.lv+(f.lv%2?1:2)}`);return}
  UI.modal(`<h3>Buy an animal</h3><div class="lzrec">${Object.entries(LZ_ANI).map(([k,A])=>{const ok=A.lv<=f.lv;return `<button class="btn ghost ${ok?'':'no'}" data-ba="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${A.n}<small>${ok?`${A.feed?'eats '+LZ_CROP[A.feed].i+' · ':''}${LZ_PROD[A.out].i} ${LZ_PROD[A.out].n} every ${fmtT(LZ_ANI[k].t*60000*(hlp('r01')?.8:1))}`:`Farm Lv ${A.lv}`}</small></span><small>✦ ${A.c}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
  document.querySelectorAll('[data-ba]').forEach(x=>x.onclick=()=>{const A=LZ_ANI[x.dataset.ba];if(A.lv>f.lv){sfx('error');toast(`Reach Farm Lv ${A.lv}`);return}if(SAVE.gold<A.c){sfx('error');toast('Not enough gold');return}SAVE.gold-=A.c;f.pen.push({a:x.dataset.ba,t:A.feed?0:Date.now()});persist();UI.closeModal();sfx('coin');UI.lzRender()})};
-UI.lzHelpInfo=function(){UI.modal(`<h3>Helpers</h3><p class="note">People you free from the Ledger of Debts lend a hand here once their story is complete.</p><div class="lzrec">${LZ_HELP.map(([id,n,d])=>`<div class="btn ghost ${hlp(id)?'':'no'}" style="cursor:default;justify-content:flex-start">${hlp(id)?'♥ '+n:'🔒 '+(SAVE.res&&SAVE.res[id]?n:'???')}<small style="margin-left:auto">${d}</small></div>`).join('')}<button class="btn" onclick="UI.closeModal()">Close</button></div>`)};
+UI.lzHelpInfo=function(){UI.modal(`<h3>Helpers</h3><p class="note">People you free from the Collector's Ledger lend a hand here once their story is complete.</p><div class="lzrec">${LZ_HELP.map(([id,n,d])=>`<div class="btn ghost ${hlp(id)?'':'no'}" style="cursor:default;justify-content:flex-start">${hlp(id)?'♥ '+n:'🔒 '+(SAVE.res&&SAVE.res[id]?n:'???')}<small style="margin-left:auto">${d}</small></div>`).join('')}<button class="btn" onclick="UI.closeModal()">Close</button></div>`)};
 /* barn tab */
 UI.lzBarn=function(){const f=FARM();ordTick();let h=topHTML(f,'Farm');const items=Object.entries(f.barn).filter(([k,n])=>n>0);
  h+=`<div class="lzsec">Orders <small>${f.ord.length<3&&f.ordT?'next in <span id="lzOrdT"></span>':''}</small></div>`;
@@ -3336,13 +3336,13 @@ UI.lzSell=function(k){const f=FARM();const n=f.barn[k]||0;if(!n)return;const it=
  document.querySelectorAll('[data-sl]').forEach(x=>x.onclick=()=>{const q=Math.min(+x.dataset.sl,f.barn[k]||0);if(!capLeft()){sfx('error');toast('Merchants are done for today — come back tomorrow');return}const room=Math.floor(capLeft()/it.p);const s=Math.max(0,Math.min(q,room));if(!s){sfx('error');toast('Not enough of today\'s limit left');return}take({[k]:s});leiGive(s*it.p);sfx('coin');UI.closeModal();toast(`Sold ${s} · +${s*it.p} gold`);UI.lzRender()})};
 UI.lzSellCrops=function(){const f=FARM();let tot=0;Object.keys(LZ_CROP).forEach(k=>{const ex=(f.barn[k]||0)-5;if(ex>0){const room=Math.floor(capLeft()/LZ_CROP[k].p);const s=Math.min(ex,room);if(s>0){take({[k]:s});tot+=leiGive(s*LZ_CROP[k].p)}}});if(!tot){sfx('error');toast(capLeft()?'Nothing extra to sell':'Daily limit reached');return}sfx('coin');toast(`+${tot} gold`);UI.lzRender()};
 /* restaurant tab */
-UI.lzRest=function(){const R=Rz();restTick();let h=topHTML(R,'Restaurant');
+UI.lzRest=function(){const R=Rz();restTick();let h=topHTML(R,'Kitchen');
  h+=`<div class="lz-scene rest" style="${IMGS.lz_bg_rest?`background-image:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.35)),url(${IMGS.lz_bg_rest})`:''}">`;
  h+=`<div class="lzsec" style="margin-top:0">Stoves <small>${R.st.length}/${maxStove()}</small></div><div class="lzstoves">${R.st.map((s,i)=>s?`<div class="lzst" data-sv="${i}"></div>`:`<div class="lzst" data-sv="${i}"><div class="ic" style="opacity:.4">🔥</div>Tap to cook</div>`).join('')}</div>`;
  h+=`<div class="lzsec">Counter <small>${tables()} tables · a guest every ${Math.round(saleEvery()/1000)}s</small></div><div class="lzcnt">${R.cnt.length?R.cnt.map(c=>`<div><div class="ic">${lzIc(c.d)}</div>×${c.n}<br>✦${dishPrice(c.d)}</div>`).join(''):'<span class="note" style="margin:auto">Cook something — guests only come when there is food.</span>'}</div><div class="lzcust"></div>`;
  h+=`<div class="lztill"><span>💰 Till: ✦ <b id="lzTillV">${R.till}</b></span><button class="btn sm" id="lzTill">Collect</button></div></div>`;
  h+=`<div class="lzbar"><button class="btn ghost sm" id="lzTab">🪑 Add a table ✦ ${tablePrice()}</button><button class="btn ghost sm" id="lzRush">⏱ Rush Hour</button></div>`;
- h+=`<p class="note">Cook with farm ingredients. Finished dishes go on the counter and guests buy them by the serving — even while you are away (up to ${hlp('r08')?24:8} h). More tables, more guests. Restaurant levels unlock recipes and stoves.</p>`;return h};
+ h+=`<p class="note">Cook with farm ingredients. Finished dishes go on the counter and hotel guests buy them by the plate — even while you are away (up to ${hlp('r08')?24:8} h). More tables, more guests. Kitchen levels unlock recipes and stoves. VIPs pay six times the price.</p>`;return h};
 UI.lzRecipe=function(i){const R=Rz(),f=FARM();UI.modal(`<h3>Cook</h3><div class="lzrec">${Object.entries(LZ_REC).map(([k,r])=>{const ok=r.lv<=R.lv,hv=has(r.in);return `<button class="btn ghost ${ok&&hv?'':'no'}" data-rc="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${r.n}<small>${ok?Object.entries(r.in).map(([g,q])=>`${lzIc(g)}${f.barn[g]||0}/${q}`).join(' ')+` · ${fmtT(recMs(k))}`:`Restaurant Lv ${r.lv}`}</small></span><small>${r.s}×✦${dishPrice(k)}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
  document.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{const r=LZ_REC[x.dataset.rc];if(r.lv>R.lv){sfx('error');toast(`Reach Restaurant Lv ${r.lv}`);return}if(!has(r.in)){sfx('error');toast('Missing ingredients — check the farm');return}take(r.in);R.st[i]={d:x.dataset.rc,t:Date.now()};persist();UI.closeModal();sfx('tap');UI.lzRender()})};
 UI.lzBuyTable=function(){const R=Rz();if(tables()>=8){toast('The dining room is full');return}const c=tablePrice();UI.confirm(`Add a table for ✦ ${c}? (+20% guests)`,()=>{if(SAVE.gold<c){sfx('error');toast('Not enough gold');return}restTick();SAVE.gold-=c;R.tab=tables()+1;persist();sfx('coin');UI.lzRender()})};
@@ -3369,19 +3369,19 @@ UI.kitTap=function(i){const K=UI._kit;if(!K||!K.on)return;const want=K.q[0].o.sl
   const P=$('kPl');P.classList.add('ok');setTimeout(()=>P.classList.remove('ok'),180);floatAt(P,'+'+g)}
  UI.kitDraw()};
 UI.kitEnd=function(early){const K=UI._kit;if(!K||!K.on)return;K.on=0;clearInterval(K.iv);const g=leiGive(K.earned);const R=Rz();R.xp+=K.served;restTick();if(K.served>(SAVE.kBest||0))SAVE.kBest=K.served;persist();sfx(g?'coin':'page');
- UI.modal(`<h3>Shift over</h3><p>${K.served} dishes served (+${K.served} restaurant xp).<br>Tips ✦ ${K.earned}${g<K.earned?` — today's limit paid ✦ ${g}`:''}.</p><div class="mrow"><button class="btn" onclick="UI.closeModal();UI.leiTab='rest';UI.lzRender()">OK</button></div>`)};
+ UI.modal(`<h3>Shift over</h3><p>${K.served} dishes served (+${K.served} kitchen xp).<br>Tips ✦ ${K.earned}${g<K.earned?` — today's limit paid ✦ ${g}`:''}.</p><div class="mrow"><button class="btn" onclick="UI.closeModal();UI.leiTab='rest';UI.lzRender()">OK</button></div>`)};
 /* attention dot for the home button */
 UI.leiAttention=function(){try{const f=FARM(),R=Rz();restTick();return capLeft()>0&&(f.plots.some(p=>p&&plotLeft(p)<=0)||f.pen.some(a=>aniState(a)==='ready')||R.till>=20||R.st.some(s=>s&&Date.now()>=s.t+recMs(s.d))||f.ord.some(o=>has(o.need)))}catch(e){return false}};
 /* home button */
-(()=>{const ld=document.getElementById('btnLedger')||document.getElementById('btnGuests');if(ld&&!document.getElementById('btnLeisure')){const bt=document.createElement('button');bt.className='btn ghost';bt.id='btnLeisure';bt.setAttribute('onclick','UI.leisure()');bt.textContent='🌾 Farm & Kitchen';bt.onclick=()=>UI.leisure();ld.after(bt)}})();
+(()=>{const ld=document.getElementById('btnLedger')||document.getElementById('btnGuests');if(ld&&!document.getElementById('btnLeisure')){const bt=document.createElement('button');bt.className='btn ghost';bt.id='btnLeisure';bt.setAttribute('onclick','UI.leisure()');bt.textContent='🌾 Hearth & Harvest';bt.onclick=()=>UI.leisure();ld.after(bt)}})();
 /* optional art slots (ChatGPT): backgrounds + icons; emoji are used until they're added */
 (()=>{const ICON_COMMON='Style: a single cute storybook-fantasy game icon, painterly with soft cel shading and a thin dark outline, warm medieval countryside feel, slightly glossy highlights, centered, filling about 80% of the canvas, viewed from a three-quarter angle.\nTransparent background (PNG with alpha). No text, no letters, no frame, no border, no shadow box, no background scenery.';
  const add=(id,n,kind,size,use,subj)=>{const u={id,n,kind,size,use,base:'',subj,lz:1};UIA.push(u);UI_BY[id]=u};
- add('lz_bg_farm','Leisure · Farm background','opaque','1024×1536 (2:3 portrait)','Behind the farm plots. Keep the middle calm (plots sit on top).','A cozy medieval-fantasy hotel farm seen from slightly above: a soft green meadow with a few tilled field rows, a wooden fence, a small barn and hay bales at the edges, a grand old hotel with warm windows far in the background, gentle morning light, painterly anime background art, no people, no text.');
- add('lz_bg_rest','Leisure · Restaurant background','opaque','1024×1536 (2:3 portrait)','Behind the stoves and counter.','The warm kitchen and dining room of a medieval-fantasy grand hotel: stone hearth and iron stoves on one side, wooden tables with candles, copper pots hanging, warm lantern light, cozy and inviting, painterly anime background art, no people, no text.');
- Object.entries(Object.assign({},LZ_CROP,LZ_PROD)).forEach(([k,v])=>add('lz_'+k,'Leisure icon · '+v.n,'clear','512×512','Replaces the '+v.i+' emoji on the farm, barn and orders.',`${v.n} (${LZ_CROP[k]?'a freshly harvested bunch of ':''}${v.n.toLowerCase()}).`));
- Object.entries(LZ_ANI).forEach(([k,v])=>add('lz_'+k,'Leisure icon · '+v.n,'clear','512×512','Replaces the '+v.i+' emoji in the animal pen.',k==='bee'?'a small wooden beehive with a few cute bees around it.':`a cute chubby farm ${v.n.toLowerCase()}, full body, friendly face.`));
- Object.entries(LZ_REC).forEach(([k,v])=>add('lz_'+k,'Leisure icon · '+v.n,'clear','512×512','Replaces the '+v.i+' emoji on the stoves and counter.',`a serving of ${v.n.toLowerCase()} on a rustic plate or in a rustic bowl, steaming, appetizing.`));
+ add('lz_bg_farm','Hearth & Harvest · Farm background','opaque','1024×1536 (2:3 portrait)','Behind the farm plots. Keep the middle calm (plots sit on top).','A cozy medieval-fantasy hotel farm seen from slightly above: a soft green meadow with a few tilled field rows, a wooden fence, a small barn and hay bales at the edges, a grand old hotel with warm windows far in the background, gentle morning light, painterly anime background art, no people, no text.');
+ add('lz_bg_rest','Hearth & Harvest · Kitchen background','opaque','1024×1536 (2:3 portrait)','Behind the stoves and counter.','The warm kitchen and dining room of a medieval-fantasy grand hotel: stone hearth and iron stoves on one side, wooden tables with candles, copper pots hanging, warm lantern light, cozy and inviting, painterly anime background art, no people, no text.');
+ Object.entries(Object.assign({},LZ_CROP,LZ_PROD)).forEach(([k,v])=>add('lz_'+k,'Hearth & Harvest icon · '+v.n,'clear','512×512','Replaces the '+v.i+' emoji on the farm, barn and orders.',`${v.n} (${LZ_CROP[k]?'a freshly harvested bunch of ':''}${v.n.toLowerCase()}).`));
+ Object.entries(LZ_ANI).forEach(([k,v])=>add('lz_'+k,'Hearth & Harvest icon · '+v.n,'clear','512×512','Replaces the '+v.i+' emoji in the animal pen.',k==='bee'?'a small wooden beehive with a few cute bees around it.':`a cute chubby farm ${v.n.toLowerCase()}, full body, friendly face.`));
+ Object.entries(LZ_REC).forEach(([k,v])=>add('lz_'+k,'Hearth & Harvest icon · '+v.n,'clear','512×512','Replaces the '+v.i+' emoji on the stoves and counter.',`a serving of ${v.n.toLowerCase()} on a rustic plate or in a rustic bowl, steaming, appetizing.`));
  const _pfl=promptFor;promptFor=function(s){const u=UI_BY[s];if(u&&u.lz){return {tool:'gpt',kind:u.kind,title:u.n,size:u.size,use:u.use+' Optional — make it in a NEW ChatGPT chat with no image attached.',pos:u.kind==='opaque'?`Subject: ${u.subj}\nAspect ratio 2:3 portrait. Painterly, soft and readable on a phone.`:`Subject: ${u.subj}\n${ICON_COMMON}`,neg:''}}return _pfl(s)}})();
 </script>
 <style>
@@ -3418,7 +3418,7 @@ UI.leiAttention=function(){try{const f=FARM(),R=Rz();restTick();return capLeft()
 #albV .pv{left:6px}#albV .nx{right:6px}
 #albV .x{position:absolute;top:calc(10px + var(--sat,0px));right:10px}
 </style>
-<section class="scr" id="albS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Album</h2></div><div class="body" id="albBody"></div></section>
+<section class="scr" id="albS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>Chronicle</h2></div><div class="body" id="albBody"></div></section>
 <section class="scr" id="albC"><div class="hdr"><button class="back" onclick="UI.albBack()">‹</button><h2 id="albCN">—</h2></div><div class="body" id="albCB"></div></section>
 <div id="albV"><div class="im"></div><button class="pv">‹</button><button class="nx">›</button><button class="iconbtn x">✕</button><div class="cp"></div></div>
 <script>
@@ -3449,14 +3449,14 @@ UI.album=function(){sfx('page');UI.renderAlbum();UI.go('albS')};
 UI.renderAlbum=function(){const t=UI.albTab;const b=$('albBody');
  let h=`<div class="albtabs">${ALB_TABS.map(([k,v])=>`<button class="tab ${k===t?'on':''}" data-at="${k}">${v}</button>`).join('')}</div>`;
  
- const list=albList(t);const sub={her:'The heroines of the seven floors. Every win against one gives ♥ and a private memory.',cast:'Everyone else at the Meridian you have shared a scene with.',guest:'Side guests invited from the Guest Wing.',res:'People freed from the Ledger of Debts.'}[t];
+ const list=albList(t);const sub={her:'The heroines of the seven floors. Every win against one gives ♥ and a private memory.',cast:'Everyone else at the Meridian you have shared a scene with.',guest:'Side guests invited from the Guest Wing.',res:'People freed from the Collector\'s Ledger.'}[t];
  h+=`<p class="note">${sub}</p><div class="albg">`;
  list.forEach(w=>{const ok=albSeen(w);const im=albImages(w);const got=im.filter(x=>x.open).length;const p=ok?albPortrait(w):'';
   h+=`<div class="albc ${ok?'':'lock'}" data-w="${w}" style="${p?`background-image:url(${p})`:''}">${p?'':`<div class="gi">${ok?esc(charOf0(w)[0]):'🔒'}</div>`}${ok&&im.length?`<span class="cnt">${got}/${im.length}</span>`:''}<div class="gt"><b>${ok?esc(charOf0(w)):'???'}</b>${ok?esc(albTitle(w)):''}</div></div>`});
  b.innerHTML=h+'</div>';b.querySelectorAll('[data-at]').forEach(x=>x.onclick=()=>{if(x.dataset.at==='scene'){UI.gallery();return}UI.albTab=x.dataset.at;sfx('tap');UI.renderAlbum()});
  b.querySelectorAll('.albc').forEach(c=>c.onclick=()=>{const w=c.dataset.w;if(!albSeen(w)){sfx('error');toast(t==='res'?'Free her from the Ledger first':t==='guest'?'Invite her in the Guest Wing first':'Not met yet');return}UI.albChar(w)})};
 /* "By scene": the old Memories page, reached from the Album */
-(()=>{const g=$('galS');if(g){const bk=g.querySelector('.back');if(bk)bk.setAttribute('onclick','UI.albTab="her";UI.album()');const h2=g.querySelector('h2');if(h2)h2.textContent='Album · By Scene'}})();
+(()=>{const g=$('galS');if(g){const bk=g.querySelector('.back');if(bk)bk.setAttribute('onclick','UI.albTab="her";UI.album()');const h2=g.querySelector('h2');if(h2)h2.textContent='Chronicle · By Scene'}})();
 UI.albChar=function(w){UI._albW=w;sfx('page');const b=$('albCB');$('albCN').textContent=charOf0(w);const p=albPortrait(w);const h0=HER.find(x=>x.id===w);
  let h=`<div class="albhd"><div class="pt" style="${p?`background-image:url(${p})`:''}">${p?'':esc(charOf0(w)[0])}</div><div><h3>${esc(charOf0(w))}</h3><i>${esc(albTitle(w))}</i>${h0?`<div class="hearts" style="margin-top:6px">${'♥'.repeat(SAVE.aff[w]||0)}${'♡'.repeat(5-(SAVE.aff[w]||0))}</div>`:''}</div></div>`;
  const cards=albCards(w).filter(id=>(SAVE.coll[id]||0)>0||IMGS['C_'+id]);
@@ -3479,7 +3479,7 @@ UI.albView=function(i){const V=$('albV');const L=UI._albIm;if(!L||!L.length)retu
  let sx=null,sy=null;V.onpointerdown=e=>{sx=e.clientX;sy=e.clientY};V.onpointerup=e=>{if(sx===null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(dx<0?1:-1);else if(dy>70)V.classList.remove('on')};
  show();V.classList.add('on')};
 /* home: Memories → Album */
-(()=>{const b=[...document.querySelectorAll('#home .menu .btn')].find(x=>/Memories/.test(x.textContent));if(b){b.textContent='📖 Album';b._orig='📖 Album';b._lbl='Album';b.onclick=()=>UI.album()}})();
+(()=>{const b=[...document.querySelectorAll('#home .menu .btn')].find(x=>/Memories/.test(x.textContent));if(b){b.textContent='📖 Chronicle';b._orig='📖 Chronicle';b._lbl='Chronicle';b.onclick=()=>UI.album()}})();
 </script>
 <script>const _go24b=UI.go;UI.go=function(id){_go24b.call(UI,id);if(['albS','albC','ledS','leiS','guestS'].includes(id))try{MUS.play('map')}catch(e){}};</script>
 <style>#home .menu .btn{position:relative}#home .menu .btn .hdot{position:absolute;top:6px;right:8px;min-width:8px;height:8px;border-radius:5px;background:#ff6f91;box-shadow:0 0 8px #ff6f91}</style>
@@ -3654,8 +3654,8 @@ const _stg25=stages;stages=function(){const S=_stg25();if(!S._adj25){S._adj25=1;
 .pp-recl div{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:12px;line-height:1.4}
 .pp-recl div .ic{font-size:22px;flex:none;width:30px;text-align:center}.pp-recl div b{color:var(--bone)}
 </style>
-<section class="scr" id="prepS"><div class="hdr"><button class="back" onclick="UI.prepBack()">‹</button><h2>Prepare</h2><span class="cur" id="prepCur"></span></div><div class="body" id="prepBody"></div>
-<div class="pp-bar"><button class="btn ghost" id="ppRec">✨ Recommend</button><button class="btn go" id="ppGo">⚔ Duel</button></div></section>
+<section class="scr" id="prepS"><div class="hdr"><button class="back" onclick="UI.prepBack()">‹</button><h2>Before the Duel</h2><span class="cur" id="prepCur"></span></div><div class="body" id="prepBody"></div>
+<div class="pp-bar"><button class="btn ghost" id="ppRec">✨ Counsel</button><button class="btn go" id="ppGo">⚔ Duel</button></div></section>
 <script>
 /* ---------- deck & enemy profiles used by Recommend ---------- */
 const ENEMY_STYLE={sw:{t:'fast and wide — many cheap followers and Rush',aggro:1,swarm:1},fo:{t:'combo turns that snowball the board',swarm:1},ha:{t:'Ward walls and healing — a slow grind',slow:1},dr:{t:'big late-game followers once their PP passes 7',big:1},ru:{t:'spells and direct damage',spells:1},bl:{t:'self-damage, Drain and burst at low HP',aggro:1},sh:{t:'tokens that come back — Souls and Last Words',swarm:1},ne:{t:'a mixed deck',}};
@@ -3726,7 +3726,7 @@ UI.renderPrep=function(){const st=UI._prepSt;if(!st)return;const e=st.enemy;cons
   <div class="pp-curve">${curve.map((c,i)=>`<div style="height:${c/mx*100}%"><span>${i===7?'7+':i}</span></div>`).join('')}</div><div style="height:14px"></div>
   <div class="lsk">${HPX[cls].map((s,i)=>{const op=lskOpen(cls,i);const by=s.by&&HER.find(x=>x.id===s.by);const isRec=rec.lsk&&rec.lsk.i===i;return `<button class="${i===cur?'on':''} ${op?'':'lock'}" data-pls="${i}"><span class="pv">+${s.pv}</span><span class="li">${s.i}${isRec?'<span style="font-size:11px;color:#ffd75a"> ★</span>':''}</span><b>${esc(s.n)}</b>${s.c} PP · ${s.ops.map(opTx).join('. ')}${op?'':`<br><small>🔒 ${LSK_NEED}♥ ${by?esc(by.n):''}</small>`}</button>`}).join('')}</div></div>`;
  h+=`<div class="pp-card"><h4>Keepsakes <small>${SAVE.eq.length}/${n} equipped</small></h4><div class="pp-slots">${Array.from({length:n},(_,i)=>{const r=SAVE.eq[i];return r?`<div class="pp-sl full" data-unq="${r}">${relIcon(r)}<span class="x">✕</span></div>`:`<div class="pp-sl">＋</div>`}).join('')}</div>
-  <div class="pp-own">${SAVE.relics.map(r=>`<div class="pp-r ${SAVE.eq.includes(r)?'on':''} ${rec.relics.some(x=>x.r===r)?'rec':''}" data-rq="${r}"><div class="ri">${relIcon(r)}</div>${esc(RELICS[r].n)}</div>`).join('')||'<p class="note">No Keepsakes yet — beat bosses, open star chests or visit the Shop.</p>'}</div><div class="pp-desc" id="ppDesc">Tap a Keepsake to equip it. Tap ✨ Recommend for a loadout tuned to this fight.</div></div>`;
+  <div class="pp-own">${SAVE.relics.map(r=>`<div class="pp-r ${SAVE.eq.includes(r)?'on':''} ${rec.relics.some(x=>x.r===r)?'rec':''}" data-rq="${r}"><div class="ri">${relIcon(r)}</div>${esc(RELICS[r].n)}</div>`).join('')||'<p class="note">No Keepsakes yet — beat bosses, open star chests or visit the Night Market.</p>'}</div><div class="pp-desc" id="ppDesc">Tap a Keepsake to equip it. Tap ✨ Counsel for a loadout tuned to this duel.</div></div>`;
  b.innerHTML=h;
  $('ppEdit').onclick=()=>{UI.deckCls=cls;UI._fromPrep=1;UI.deck()};
  b.querySelectorAll('[data-pls]').forEach(x=>x.onclick=()=>{const i=+x.dataset.pls;if(!lskOpen(cls,i)){sfx('error');toast(`Reach ${LSK_NEED}♥ with ${HER.find(h=>h.id===HPX[cls][i].by).n} to unlock`);return}SAVE.lsk=SAVE.lsk||{};SAVE.lsk[cls]=i;const dd=SAVE.decks[cls]||[];if(provSum(dd)>provCap(cls)){SAVE.decks[cls]=provFix(cls,dd);if(SAVE.decks[cls].length<DECK)SAVE.decks[cls]=autoBuild(cls,SAVE.coll,SAVE.decks[cls]);toast('Deck trimmed to fit the new budget')}persist();sfx('tap');UI.renderPrep()});
@@ -3736,7 +3736,7 @@ UI.renderPrep=function(){const st=UI._prepSt;if(!st)return;const e=st.enemy;cons
 $('ppGo').onclick=()=>{const st=UI._prepSt;if(!st)return;UI._prepRec=null;UI._prepSt=null;B.start(refreshArt(stages()[st.idx]))};
 $('ppRec').onclick=()=>{const st=UI._prepSt;if(!st)return;const rec=recommend(st);UI._prepRec=rec;const R=reqOf(st);const cls=R?R.c:SAVE.cls;sfx('rare');
  const sk=rec.lsk?HPX[cls][rec.lsk.i]:null;
- UI.modal(`<h3>✨ Recommended for this fight</h3><p class="note">Against ${esc(st.enemy.n)} — ${CLS[st.cls].n}, ${(ENEMY_STYLE[st.cls]||{t:''}).t}.</p><div class="pp-recl">${st.boss&&BOSS_TIP[st.boss]?`<div><span class="ic">💡</span><span><b>How to beat her</b><br>${esc(BOSS_TIP[st.boss])}</span></div>`:''}${sk?`<div><span class="ic">${sk.i}</span><span><b>Leader Skill · ${esc(sk.n)}</b><br>${esc(rec.lsk.why)}.</span></div>`:''}${rec.relics.map(x=>`<div><span class="ic">${relIcon(x.r)}</span><span><b>${esc(RELICS[x.r].n)}</b><br>${esc(x.why)}.</span></div>`).join('')||'<div><span class="ic">◈</span><span>You have no Keepsakes yet — beat bosses or open star chests.</span></div>'}</div><div class="mrow"><button class="btn ghost" onclick="UI.closeModal();UI.renderPrep()">Keep mine</button><button class="btn" id="ppApply">Apply</button></div>`);
+ UI.modal(`<h3>✨ Clementine's counsel</h3><p class="note">Against ${esc(st.enemy.n)} — ${CLS[st.cls].n}, ${(ENEMY_STYLE[st.cls]||{t:''}).t}.</p><div class="pp-recl">${st.boss&&BOSS_TIP[st.boss]?`<div><span class="ic">💡</span><span><b>How to beat her</b><br>${esc(BOSS_TIP[st.boss])}</span></div>`:''}${sk?`<div><span class="ic">${sk.i}</span><span><b>Leader Skill · ${esc(sk.n)}</b><br>${esc(rec.lsk.why)}.</span></div>`:''}${rec.relics.map(x=>`<div><span class="ic">${relIcon(x.r)}</span><span><b>${esc(RELICS[x.r].n)}</b><br>${esc(x.why)}.</span></div>`).join('')||'<div><span class="ic">◈</span><span>You have no Keepsakes yet — beat bosses or open star chests.</span></div>'}</div><div class="mrow"><button class="btn ghost" onclick="UI.closeModal();UI.renderPrep()">Keep mine</button><button class="btn" id="ppApply">Apply</button></div>`);
  $('ppApply').onclick=()=>{if(rec.lsk){SAVE.lsk=SAVE.lsk||{};SAVE.lsk[cls]=rec.lsk.i;const dd=SAVE.decks[cls]||[];if(provSum(dd)>provCap(cls)){SAVE.decks[cls]=provFix(cls,dd);if(SAVE.decks[cls].length<DECK)SAVE.decks[cls]=autoBuild(cls,SAVE.coll,SAVE.decks[cls])}}SAVE.eq=rec.relics.map(x=>x.r);persist();UI.closeModal();sfx('relic');toast('Loadout applied');UI.renderPrep()}};
 /* the map's stage sheet now opens the prep screen (tutorials keep the small sheet) */
 const _ss26=UI.stageSheet;UI.stageSheet=function(st){if(!st||st.kind==='tut'||st.tower)return _ss26.call(UI,st);UI._prepRec=null;UI.prep(st)};
@@ -3829,6 +3829,731 @@ const _hi28=UI.homeInfo;UI.homeInfo=function(){_hi28.apply(UI,arguments);if($('h
 const _map28=UI.map;UI.map=function(){_map28.apply(UI,arguments);storyCardsCheck()};
 /* no crafting for story cards */
 const _cr28=UI.craft;UI.craft=function(id){if(STORY_CARD(id)){sfx('error');toast(CARDS[id].rescue==='clem'?'Clementine joins after the Floor 4 boss':'Earn this card by finishing her Ledger story');return}return _cr28.apply(UI,arguments)};
+</script>
+<style>
+/* ===== v18 · Story reader: read everything unlocked, in order, like a light novel ===== */
+.rd-hero{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--goldd);padding:16px 14px;background-color:#1a0f14;background-image:radial-gradient(circle at 80% 20%,rgba(201,164,106,.2),transparent 55%),repeating-conic-gradient(from 0deg at 85% 15%,rgba(233,201,143,.05) 0 5deg,transparent 5deg 15deg),linear-gradient(160deg,#3a1626,#140a0f 75%);background-size:cover;background-position:center}
+.rd-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,8,.15),rgba(10,6,8,.85));pointer-events:none}
+.rd-hero>*{position:relative;z-index:1}
+.rd-hero .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.rd-hero h3{margin:4px 0 2px;font-family:"Cinzel",var(--fh);font-size:20px;color:var(--bone)}
+.rd-hero .s{font-size:12.5px;color:#cbb;font-style:italic}
+.rd-hero .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin:12px 0 10px;overflow:hidden}.rd-hero .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a46a,#ffe1a8)}
+.rd-hero .mrow{margin-top:4px}
+.rd-opts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.rd-opts button{font-size:11.5px;padding:6px 10px;border-radius:16px;border:1px solid var(--line);background:#141013;color:var(--dim)}
+.rd-opts button.on{color:var(--bone);border-color:var(--gold);background:rgba(201,164,106,.14)}
+.rd-ch{margin-top:12px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:rgba(18,12,14,.9)}
+.rd-chh{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;position:relative;min-height:56px;background:#1a0f14 center/cover}
+.rd-chh::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,8,11,.95) 35%,rgba(14,8,11,.55))}
+.rd-chh>*{position:relative}
+.rd-chh .n{font-family:"Cinzel",serif;font-size:22px;color:var(--gold);width:30px;text-align:center}
+.rd-chh .t{flex:1;min-width:0}.rd-chh .t b{display:block;font-family:"Cinzel",var(--fh);font-size:14px;color:var(--bone)}.rd-chh .t span{font-size:11px;color:#bba}
+.rd-chh .pc{font-size:11px;color:#ffd98a}
+.rd-chh .ar{color:#a99;transition:transform .2s}.rd-ch.open .ar{transform:rotate(90deg)}
+.rd-list{display:none;border-top:1px solid var(--line)}.rd-ch.open .rd-list{display:block}
+.rd-sc{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.04);font-size:12.5px;cursor:pointer}
+.rd-sc:last-child{border-bottom:0}
+.rd-sc .av{width:34px;height:34px;border-radius:50%;flex:none;background:#2a1a20 center 15%/cover;border:1px solid var(--goldd);display:flex;align-items:center;justify-content:center;font-family:"Cinzel",serif;font-size:13px;color:#a98}
+.rd-sc .tt{flex:1;min-width:0}.rd-sc .tt b{color:var(--bone);font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd-sc .tt span{font-size:10.5px;color:#a99}
+.rd-sc .tag{font-size:9.5px;padding:1px 6px;border-radius:8px;border:1px solid var(--line);color:#cbb;white-space:nowrap}
+.rd-sc.lock{opacity:.4;cursor:default}.rd-sc.cur{background:rgba(201,164,106,.1)}
+.rd-sc.cur .tt b::before{content:"▶ ";color:var(--gold)}
+/* chapter title card between scenes */
+#rdCard{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(60,22,36,.96),rgba(6,3,5,.99) 70%);cursor:pointer}
+#rdCard.on{display:flex;animation:rdIn .5s ease-out}
+@keyframes rdIn{from{opacity:0}to{opacity:1}}
+#rdCard .k{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+#rdCard h2{font-family:"Cinzel",serif;font-size:28px;color:var(--bone);margin:10px 24px 6px;line-height:1.2}
+#rdCard .ln{width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:8px auto}
+#rdCard .s{font-style:italic;color:#bba;font-size:13px;padding:0 30px}
+#vnStop{display:none}#vn.reading #vnStop{display:inline-flex}
+</style>
+<section class="scr" id="rdS"><div class="hdr"><button class="back" onclick="UI.rdBack()">‹</button><h2>Story</h2></div><div class="body" id="rdBody"></div></section>
+<div id="rdCard"><div class="k" id="rdK"></div><div class="ln"></div><h2 id="rdT"></h2><div class="ln"></div><div class="s" id="rdSub"></div></div>
+<script>
+/* ---------- reading order ---------- */
+const RD_SUB=['The night the fire went out','Lobby · the first guests','','','','','','',''];
+function rdChapters(){const side=SAVE.rdSide!==false;const ch=[];
+ ch.push({id:'pro',n:'✦',t:'Prologue',s:'The Last Ember',bg:IMGS.BG_lobby,keys:['TPRO'].map(k=>({k}))});
+ ch.push({id:'lob',n:'0',t:'The Lobby',s:'Four guests, four nights',bg:IMGS.BG_lobby,keys:['T0','T1','T2','T3'].filter(k=>STORY[k]).map(k=>({k})).concat(side&&typeof GUESTS!=='undefined'?GUESTS.filter(g=>g.fl===-1&&STORY[gKey(g)]).map(g=>({k:gKey(g),side:'Guest'})):[])});
+ CHAP.forEach((c,f)=>{const keys=[];for(let n=1;n<=8;n++){const k=`c${f}n${n}`;if(!STORY[k])continue;keys.push({k});
+   if(side&&n===4){if(typeof GUESTS!=='undefined')GUESTS.filter(g=>g.fl===f).forEach(g=>{const gk=gKey(g);if(STORY[gk])keys.push({k:gk,side:'Guest'})});
+    if(typeof RESCUE!=='undefined')RESCUE.filter(r=>r.gate===k).forEach(r=>[1,2,3].forEach(i=>keys.push({k:r.k+i,side:'Ledger'})))}
+   if(side&&n===8&&typeof RESCUE!=='undefined')RESCUE.filter(r=>r.gate===k).forEach(r=>[1,2,3].forEach(i=>keys.push({k:r.k+i,side:'Ledger'})))}
+  ch.push({id:'f'+f,n:String(f+1),t:c.n,s:`Floor ${f+1} · ${CLS[c.cls].n}`,bg:IMGS['BG_'+c.cls],keys})});
+ return ch}
+const rdFlat=()=>rdChapters().flatMap(c=>c.keys.map(x=>Object.assign({ch:c},x)));
+const rdSeen=k=>!!SAVE.seen[k];
+const rdTitle=k=>{const s=STORY[k];if(!s)return k;if(k==='TPRO')return 'The Last Ember';return s.t||k};
+const rdWho=k=>{const s=STORY[k];if(!s||!s.w)return '';try{return charOf0(s.w==='lyra'?'clem':s.w)}catch(e){return ''}};
+const rdAvatar=k=>{const s=STORY[k];if(!s||!s.w)return '';const w=s.w==='lyra'?'clem':s.w;return IMGS['P_'+w]||IMGS['L_'+w]||(CARDS[w]&&IMGS['C_'+w])||''};
+/* ---------- reading ---------- */
+UI._reading=null;
+function rdChapterCard(c,go){const C=$('rdCard');$('rdK').textContent=c.id==='pro'?'Velvet Meridian':c.id==='lob'?'Chapter 0':'Chapter '+c.n;$('rdT').textContent=c.t;$('rdSub').textContent=c.s;C.classList.add('on');sfx('page');
+ let done=false;const fin=()=>{if(done)return;done=true;C.classList.remove('on');go()};C.onclick=fin;setTimeout(fin,1700)}
+UI.rdPlay=function(fromKey){const L=rdFlat().filter(x=>rdSeen(x.k));let i=Math.max(0,L.findIndex(x=>x.k===fromKey));if(!L.length){toast('Nothing unlocked yet');return}
+ UI._reading={L,i};UI._skipCg=!!SAVE.rdSkipCg;let lastCh=null;
+ const step=()=>{const R=UI._reading;if(!R){UI._skipCg=false;UI.rdOpen();return}if(R.i>=R.L.length){UI._reading=null;UI._skipCg=false;toast('You are all caught up');UI.rdOpen();return}
+  const x=R.L[R.i];SAVE.rd=x.k;persist();const play=()=>{UI.vn(x.k,()=>{if(!UI._reading){UI._skipCg=false;UI.rdOpen();return}R.i++;step()});$('vn').classList.add('reading');if(SAVE.rdAuto){setTimeout(()=>{const a=$('vnAuto');if(a&&/▶/.test(a.textContent))a.click()},400)}};
+  if(x.ch!==lastCh){lastCh=x.ch;rdChapterCard(x.ch,play)}else play()};
+ step()};
+UI.rdStop=function(){if(!UI._reading)return;UI._reading=null;UI._skipCg=false;$('vn').classList.remove('reading');let n=0;const t=setInterval(()=>{if(!$('vn').classList.contains('on')||n++>6){clearInterval(t);return}$('vnSkip').click()},60)};
+/* stop button inside the VN while reading */
+(()=>{const top=document.querySelector('#vn .vtop');if(top&&!$('vnStop')){const b=document.createElement('button');b.className='iconbtn';b.id='vnStop';b.textContent='■ Stop';b.onclick=e=>{e.stopPropagation();UI.rdStop()};top.insertBefore(b,top.firstChild)}})();
+const _vnEnd29=UI.vn;UI.vn=function(k,cb){if(!UI._reading)$('vn').classList.remove('reading');return _vnEnd29.apply(UI,arguments)};
+/* ---------- screen ---------- */
+UI.rdOpen=function(){$('vn').classList.remove('reading');UI.albTab='read';UI.renderAlbum();UI.go('albS')};
+UI.reader=function(){sfx('page');UI._rdOpen=UI._rdOpen||{};UI.rdOpen()};
+UI.rdBack=function(){UI.album()};
+UI.renderReader=function(target){const C=rdChapters();const all=C.flatMap(c=>c.keys);const seen=all.filter(x=>rdSeen(x.k)).length;const b=target||UI._rdTarget||$('rdBody');UI._rdTarget=b;
+ const flat=rdFlat().filter(x=>rdSeen(x.k));const cur=flat.find(x=>x.k===SAVE.rd)?SAVE.rd:null;const curX=cur&&flat.find(x=>x.k===cur);const nextX=curX?flat[flat.indexOf(curX)+1]:null;
+ const bg=(curX&&curX.ch.bg)||IMGS.BG_lobby;UI._rdOpen=UI._rdOpen||{};
+ let h=`<div class="rd-hero" style="${bg?`background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),url(${bg})`:''}"><div class="k">${cur?'Continue reading':'Velvet Meridian'}</div><h3>${cur?esc(rdTitle(cur)):'From the beginning'}</h3><div class="s">${cur?esc(curX.ch.t)+(rdWho(cur)?' · '+esc(rdWho(cur)):''):'Every scene you have unlocked, in story order.'}</div>
+  <div class="bar"><i style="width:${all.length?seen/all.length*100:0}%"></i></div><div class="s" style="font-style:normal;font-size:11.5px">${seen} / ${all.length} scenes unlocked</div>
+  <div class="mrow"><button class="btn" id="rdCont" ${flat.length?'':'disabled'}>${cur?(nextX?'▶ Continue':'↻ Replay last'):'▶ Start reading'}</button>${cur?'<button class="btn ghost" id="rdStart">From the start</button>':''}</div></div>
+  <div class="rd-opts"><button class="${SAVE.rdSide!==false?'on':''}" data-opt="side">Side stories in order</button><button class="${SAVE.rdSkipCg?'on':''}" data-opt="cg">Skip memory images</button><button class="${SAVE.rdAuto?'on':''}" data-opt="auto">Auto text</button></div>`;
+ C.forEach(c=>{const s=c.keys.filter(x=>rdSeen(x.k)).length;if(!c.keys.length)return;const open=UI._rdOpen[c.id]!=null?UI._rdOpen[c.id]:(curX?curX.ch.id===c.id:c.id==='pro');
+  h+=`<div class="rd-ch ${open?'open':''}" data-ch="${c.id}"><div class="rd-chh" style="${c.bg?`background-image:url(${c.bg})`:''}"><span class="n">${c.n}</span><span class="t"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></span><span class="pc">${s}/${c.keys.length}</span><span class="ar">›</span></div><div class="rd-list">${c.keys.map(x=>{const ok=rdSeen(x.k);const av=ok?rdAvatar(x.k):'';const who=ok?rdWho(x.k):'';
+   return `<div class="rd-sc ${ok?'':'lock'} ${x.k===cur?'cur':''}" data-k="${x.k}"><div class="av" style="${av?`background-image:url(${av})`:''}">${av?'':ok?esc((who||'·')[0]):'🔒'}</div><div class="tt"><b>${ok?esc(rdTitle(x.k)):'???'}</b><span>${ok?esc(who):x.side==='Guest'?'Invite her in the Guest Wing':x.side==='Ledger'?'From the Collector\'s Ledger':'Clear this stage to unlock'}</span></div>${x.side?`<span class="tag">${x.side}</span>`:''}</div>`}).join('')}</div></div>`});
+ b.innerHTML=h;
+ const go=k=>{sfx('tap');UI.rdPlay(k)};
+ const cb=$('rdCont');if(cb)cb.onclick=()=>go(cur?(nextX?nextX.k:cur):flat[0].k);const sb=$('rdStart');if(sb)sb.onclick=()=>go(flat[0].k);
+ b.querySelectorAll('[data-opt]').forEach(x=>x.onclick=()=>{const o=x.dataset.opt;if(o==='side')SAVE.rdSide=SAVE.rdSide===false;if(o==='cg')SAVE.rdSkipCg=!SAVE.rdSkipCg;if(o==='auto')SAVE.rdAuto=!SAVE.rdAuto;persist();sfx('tap');const sc=(b.closest('.body')||b).scrollTop;UI.renderReader(b);(b.closest('.body')||b).scrollTop=sc});
+ b.querySelectorAll('.rd-chh').forEach(x=>x.onclick=()=>{const c=x.parentElement;c.classList.toggle('open');UI._rdOpen[c.dataset.ch]=c.classList.contains('open');sfx('tap')});
+ b.querySelectorAll('.rd-sc').forEach(x=>x.onclick=()=>{if(x.classList.contains('lock')){sfx('error');return}go(x.dataset.k)})};
+/* the Story reader lives inside the Album (now called Chronicle) as its first tab */
+(()=>{if(!ALB_TABS.some(t=>t[0]==='read'))ALB_TABS.unshift(['read','📖 Story'])})();
+UI.albTab='read';
+const _ra29=UI.renderAlbum;UI.renderAlbum=function(){if(UI.albTab!=='read')return _ra29.apply(UI,arguments);
+ const b=$('albBody');b.innerHTML=`<div class="albtabs">${ALB_TABS.map(([k,v])=>`<button class="tab ${k==='read'?'on':''}" data-at="${k}">${v}</button>`).join('')}</div><div id="rdIn"></div>`;
+ b.querySelectorAll('[data-at]').forEach(x=>x.onclick=()=>{if(x.dataset.at==='scene'){UI.gallery();return}UI.albTab=x.dataset.at;sfx('tap');UI.renderAlbum()});
+ UI.renderReader($('rdIn'))};
+</script>
+<style>
+/* ===== v18.1 · Studio: each story group laid out in clear, separate blocks ===== */
+.memgrp{border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:12px;background:rgba(14,9,11,.55)}
+.memgrp>.gh{font-family:"Cinzel",var(--fh);font-size:13.5px;color:var(--bone);margin:2px 4px 8px;display:flex;align-items:center;gap:8px}
+.memgrp>.gh small{font-family:inherit;color:#a99;font-size:11px;margin-left:auto}
+.memgrp>.slot{margin-bottom:6px}
+.memgrp .memslot{border:1px solid rgba(224,106,149,.45);background:rgba(60,14,30,.35);border-radius:12px}
+.memgrp .kindtag{display:inline-block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:7px;margin-right:6px;vertical-align:1px;background:rgba(255,255,255,.08);color:#cbb}
+.memgrp .kindtag.s{background:rgba(224,106,149,.25);color:#ffc3d6}
+</style>
+<script>
+/* memRow used to nest the sprite (P_) and illustration (E_) rows inside the intimate-scene block, between its title and
+   its own Prompt/Upload buttons. Now: sprite → illustrations → intimate scene (title + 7 images + buttons together) → morning after. */
+const KIND_TAG={P_:'Sprite',E_:'Illustration',M_:'Morning after',X_:'Scene'};
+const _mr30=UI.memRow;UI.memRow=function(k){const r=_mr30.call(UI,k);if(!r||!r.classList.contains('memslot'))return r;
+ const rows=[...r.querySelectorAll(':scope > .slot')];const code=e=>{const s=e.querySelector(':scope > .sn small');return s?s.textContent.trim():''};
+ const grp=document.createElement('div');grp.className='memgrp';const st=STORY[k];
+ grp.innerHTML=`<div class="gh">${esc(st&&st.w?charOf0(st.w==='lyra'?'clem':st.w):'')} · ${esc(st&&st.t||k)}<small>${k}</small></div>`;
+ const order=['P_','E_','X_'];order.forEach(p=>rows.filter(e=>code(e).startsWith(p)).forEach(e=>{e.classList.remove('mslot');grp.appendChild(e)}));
+ grp.appendChild(r);rows.filter(e=>code(e).startsWith('M_')).forEach(e=>{e.classList.remove('mslot');grp.appendChild(e)});
+ rows.filter(e=>!grp.contains(e)).forEach(e=>grp.insertBefore(e,r));
+ grp.querySelectorAll(':scope > .slot').forEach(e=>{const c=code(e);const p=Object.keys(KIND_TAG).find(x=>c.startsWith(x));const b=e.querySelector(':scope > .sn b');if(p&&b&&!b.querySelector('.kindtag'))b.insertAdjacentHTML('afterbegin',`<span class="kindtag">${KIND_TAG[p]}</span>`)});
+ const hb=r.querySelector(':scope > .sn b');if(hb&&!hb.querySelector('.kindtag'))hb.insertAdjacentHTML('afterbegin','<span class="kindtag s">Intimate scene · 7 images</span>');
+ return grp};
+</script>
+<style>
+/* ===== v19 · Two modes: Story / Tower (The Endless Stair, 100 rounds, everything random) ===== */
+.modesw{display:flex;gap:0;margin:0 auto 12px;width:min(340px,88vw);border:1px solid var(--goldd);border-radius:24px;overflow:hidden;background:rgba(10,6,8,.6)}
+.modesw button{flex:1;padding:10px 6px;font-family:"Cinzel",var(--fh);font-size:14px;color:var(--dim);background:transparent;border:0;letter-spacing:.04em}
+.modesw button.on{color:#1a0f0a;background:linear-gradient(180deg,#f1d79e,#c9a46a)}
+#home.tower .menu>.btn:not(#btnStudio2){display:none}
+#towerPanel{display:none;width:min(340px,88vw);margin:0 auto}
+#home.tower #towerPanel{display:block}
+#home.tower .menu{display:none}
+.tp-card{position:relative;border-radius:16px;border:1px solid var(--goldd);overflow:hidden;padding:14px;background-color:#170c12;background-image:radial-gradient(ellipse at 50% 0%,rgba(201,164,106,.22),transparent 60%),repeating-conic-gradient(from 0deg at 50% -10%,rgba(233,201,143,.05) 0 3deg,transparent 3deg 9deg);background-size:cover;background-position:center}
+.tp-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,8,.25),rgba(10,6,8,.85));pointer-events:none}
+.tp-card>*{position:relative}
+.tp-em{width:58px;height:58px;margin:0 auto 4px;display:flex;align-items:center;justify-content:center;font-size:36px}
+.tp-em img{width:58px;height:58px;object-fit:contain}
+.tp-t{text-align:center;font-family:"Cinzel",var(--fh);font-size:19px;color:var(--bone)}
+.tp-s{text-align:center;font-size:12px;color:#cbb;font-style:italic;margin-bottom:10px}
+.tp-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 12px}
+.tp-stats div{text-align:center;border-radius:10px;padding:7px 2px;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:10.5px;color:#bba}
+.tp-stats b{display:block;font-size:19px;color:#ffd98a;font-family:"Cinzel",serif}
+.tp-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.08);position:relative;margin:6px 0 4px;overflow:visible}
+.tp-prog i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#c9a46a,#ffe1a8)}
+.tp-prog span{position:absolute;top:-3px;width:2px;height:14px;background:rgba(233,201,143,.5)}
+.tp-lives{text-align:center;font-size:16px;letter-spacing:3px;color:#ff6f91;margin:4px 0 8px}
+.tp-btns{display:grid;gap:8px}
+.tp-mile{font-size:11px;color:#bba;margin-top:10px;line-height:1.5}
+.tp-mile b{color:var(--bone)}
+/* round screen */
+.cl-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.cl-rnd{font-family:"Cinzel",serif;font-size:30px;color:#ffd98a;line-height:1}
+.cl-rnd small{font-size:13px;color:#a99}
+.cl-top .sp{flex:1}
+.cl-vs{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-top:10px}
+.cl-side{border-radius:14px;border:1px solid var(--line);padding:9px;background:rgba(18,12,14,.85);text-align:center;font-size:11.5px;color:#cbb}
+.cl-side .pt{height:96px;border-radius:10px;margin-bottom:6px;background:#1a0f14 center 18%/cover;display:flex;align-items:center;justify-content:center;font-family:"Cinzel",serif;font-size:36px;color:rgba(233,201,143,.5)}
+.cl-side b{display:block;color:var(--bone);font-size:13px}
+.cl-x{align-self:center;font-family:"Cinzel",serif;color:var(--gold);font-size:18px}
+.cl-rel{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.cl-rel span{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;background:rgba(0,0,0,.35);border:1px solid var(--goldd);cursor:pointer}
+.cl-rel span img{width:30px;height:30px;object-fit:contain}
+</style>
+<section class="scr" id="climbS"><div class="hdr"><button class="back" onclick="UI.go('home')">‹</button><h2>The Hollow Spire</h2><span class="cur" id="clCur"></span></div><div class="body" id="clBody"></div>
+<div class="pp-bar"><button class="btn ghost" id="clReroll">🎲 Twist fate</button><button class="btn go" id="clGo">⚔ Ascend</button></div></section>
+<script>
+/* ---------- state ---------- */
+const CL_TOP=100;
+const TOWER_SVG=`<svg viewBox="0 0 64 64" width="58" height="58" aria-hidden="true"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b8"/><stop offset="1" stop-color="#b8874a"/></linearGradient></defs><circle cx="32" cy="32" r="29" fill="none" stroke="url(#tg)" stroke-width="2"/><circle cx="32" cy="32" r="25" fill="rgba(74,16,36,.6)" stroke="rgba(233,201,143,.35)"/><path d="M26 52V24l6-9 6 9v28z" fill="url(#tg)"/><rect x="23" y="50" width="18" height="4" rx="1" fill="url(#tg)"/><circle cx="32" cy="28" r="4.2" fill="#2a0f1c" stroke="#ffe9b8" stroke-width="1.2"/><path d="M32 28v-2.6M32 28l1.8 1.2" stroke="#ffe9b8" stroke-width="1"/><rect x="29.5" y="36" width="5" height="6" rx="2.5" fill="#2a0f1c"/><path d="M32 12c1.6 1.8 1.2 3.2 0 4.4-1.2-1.2-1.6-2.6 0-4.4z" fill="#ffb15e"/></svg>`;
+const CLR=()=>{SAVE.climb=SAVE.climb||{cleared:0,best:0,run:null,earned:{gold:0,dust:0}};return SAVE.climb};
+const rint=n=>Math.floor(Math.random()*n);const pickR=a=>a[rint(a.length)];
+const shuffleA=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rint(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const CLASSES=()=>Object.keys(CLS).filter(k=>k!=='ne');
+/* a playable random deck: random cards, but a sane mana curve */
+function rollDeck(cls){const pool=CL.filter(id=>(CARDS[id].cls===cls||CARDS[id].cls==='ne')&&!CARDS[id].rescue);
+ for(let tries=0;tries<40;tries++){const d=[];const cnt={};const P=shuffleA(pool);let i=0;
+  while(d.length<DECK&&i<P.length*3){const id=P[i%P.length];i++;if((cnt[id]||0)>=maxCopies(id))continue;if(Math.random()<.45&&(cnt[id]||0)===0&&i<P.length){continue}cnt[id]=(cnt[id]||0)+1;d.push(id)}
+  while(d.length<DECK){const id=pickR(pool);if((cnt[id]||0)<maxCopies(id)){cnt[id]=(cnt[id]||0)+1;d.push(id)}}
+  const cheap=d.filter(id=>CARDS[id].cost<=3).length,big=d.filter(id=>CARDS[id].cost>=7).length,cls_n=d.filter(id=>CARDS[id].cls===cls).length;
+  if(cheap>=8&&big<=4&&cls_n>=10)return d}
+ return autoBuild(cls,Object.fromEntries(pool.map(id=>[id,maxCopies(id)])),[])}
+function rollRound(r){const boss=r%10===0;const cls=pickR(CLASSES());let ecls=pickR(CLASSES());
+ const nRel=Math.min(5,2+Math.floor(r/25));const relics=shuffleA(Object.keys(RELICS).filter(x=>x!=='greed_ring')).slice(0,nRel);
+ let enemy,ehp,hero=null,ecard=null;
+ if(boss){const h=pickR(HER);hero=h.id;ecls=h.cls;ehp=15+Math.floor(r/7)}else{ecard=pickR(STAGE_GIRLS[ecls]);ehp=9+Math.floor(r/6)}
+ const mods=[];if(r>=12&&Math.random()<.35)mods.push(pickR(Object.keys(MODS)));if(r>=60&&Math.random()<.25){const m=pickR(Object.keys(MODS));if(!mods.includes(m))mods.push(m)}
+ return {r,cls,lsk:rint(3),deck:rollDeck(cls),relics,ecls,hero,ecard,ehp,mods,ai:r<=10?1:r<=35?2:3,cap:r<20?'S':r<50?'G':'L'}}
+function climbStage(R){const key='TW'+R.r;let enemy;if(R.hero){const h=HER.find(x=>x.id===R.hero);enemy=enemyFromHero(h,key)}else enemy=enemyFromCard(R.ecard,R.ecls,key);
+ return {key,idx:-1,kind:R.hero?'boss':'norm',ch:-1,node:0,cls:R.ecls,tower:true,climb:true,lsk:R.lsk,hero:R.hero||undefined,boss:R.hero||null,enemy,ehp:R.ehp,ai:R.ai,mods:R.mods,edeck:aiDeckFor(R.ecls,R.cap,R.hero),ecard:R.ecard,goals:[{t:'win'}],name:`Toll ${R.r}`}}
+/* ---------- battle hooks ---------- */
+const _pd31=UI.playerDeck;UI.playerDeck=function(cls){if(UI._climbDeck)return UI._climbDeck.slice();return _pd31.apply(UI,arguments)};
+const _hp31=hpOf;hpOf=function(pi){if(pi===0&&G.stage&&G.stage.climb&&G.hcls&&G.hcls[0]&&HPX[G.hcls[0]])return HPX[G.hcls[0]][G.stage.lsk||0];return _hp31(pi)};
+UI.climbFight=function(){const C=CLR();const run=C.run;if(!run)return;const R=run.roll;const st=climbStage(R);
+ const keepCls=SAVE.cls,keepEq=SAVE.eq;SAVE.tower=SAVE.tower||{best:0,run:null};const keepT=SAVE.tower.run;
+ SAVE.cls=R.cls;SAVE.eq=[];SAVE.tower.run={relics:R.relics.slice(),hp:999};UI._climbDeck=R.deck;
+ try{B.start(st)}finally{SAVE.cls=keepCls;SAVE.eq=keepEq;SAVE.tower.run=keepT;UI._climbDeck=null}
+ try{const bg=IMGS.BG_tower;if(bg){$('bbg').style.backgroundImage=`url(${bg})`}}catch(e){}};
+/* ---------- results ---------- */
+const _res31=UI.result;UI.result=function(win){const st=G.stage;if(!st||!st.climb)return _res31.apply(UI,arguments);
+ MUS.stop();const C=CLR();const run=C.run;const r=run.roll.r;const lines=[];let next='';
+ if(win){SAVE.wins++;const g=6+Math.floor(r/4);SAVE.gold+=g;run.gold+=g;lines.push(`+${g} gold`);
+  if(r%10===0){const d=20+Math.floor(r/2),g2=40+r;SAVE.dust+=d;SAVE.gold+=g2;run.gold+=g2;run.dust+=d;lines.push(`Bell-chest: +${g2} gold · +${d} dust ◇`);
+   const can=CL.filter(id=>!CARDS[id].rescue&&(SAVE.coll[id]||0)<maxCopies(id)&&CARDS[id].r!=='L');if(can.length){const id=pickR(can);SAVE.coll[id]=(SAVE.coll[id]||0)+1;lines.push(`Card: ${CARDS[id].n}`)}}
+  if(r===50){const rr=Object.keys(RELICS).filter(x=>!SAVE.relics.includes(x));if(rr.length){const x=pickR(rr);SAVE.relics.push(x);lines.push(`Keepsake: ${RELICS[x].n}`)}}
+  C.best=Math.max(C.best,r);
+  if(r>=CL_TOP){C.cleared++;const bg=800,bd=300;SAVE.gold+=bg;SAVE.dust+=bd;run.gold+=bg;run.dust+=bd;lines.push(`SPIRE CONQUERED · +${bg} gold · +${bd} dust ◇`);const rr=Object.keys(RELICS).filter(x=>!SAVE.relics.includes(x));if(rr.length){const x=pickR(rr);SAVE.relics.push(x);lines.push(`Keepsake: ${RELICS[x].n}`)}C.run=null;next='done'}
+  else{run.roll=rollRound(r+1);next='next'}}
+ else{run.lives--;if(run.lives<=0){C.best=Math.max(C.best,r-1);lines.push(`Your last ember gutters out. The fog keeps your toll: ${C.best}`);C.run=null;next='over'}else{run.roll=rollRound(r);lines.push(`🜂 ${run.lives} ${run.lives>1?'embers':'ember'} left — the Spire deals again`);next='retry'}}
+ C.earned=C.earned||{gold:0,dust:0};persist();$('rays').style.display=win?'block':'none';
+ const ttl=next==='done'?'THE LAST BELL':win?'VICTORY':'DEFEAT';
+ $('rbody').innerHTML=`<div class="rtitle ${win?'win':'lose'}">${ttl}</div><div style="font-family:'Cinzel',serif;color:var(--gold);font-size:18px;margin:4px 0 10px">Toll ${r} / ${CL_TOP}</div>
+  <div class="rreward">${lines.join('<br>')}</div>${next==='done'?`<p style="font-family:var(--fh);font-style:italic;max-width:320px">“A hundred bells, and not one of them rang for you. The fog will learn your name and fear it.”<br><span style="color:var(--gold2)">— Clementine</span></p>`:''}
+  <div class="menu">${next==='next'?'<button class="btn" id="clNext">Climb on ›</button>':next==='retry'?'<button class="btn" id="clNext">Rise again ›</button>':''}<button class="btn ghost" onclick="UI.go('home')">${next==='next'||next==='retry'?'Retreat · progress kept':'Leave the Spire'}</button></div>`;
+ clearSel();UI.go('result');const nb=$('clNext');if(nb)nb.onclick=()=>UI.climb();
+ if(win){sfx('win');MUS.play('victory');FX.confetti(next==='done'?140:60)}else sfx('lose')};
+/* ---------- round screen ---------- */
+UI.climb=function(){const C=CLR();if(!C.run){C.run={lives:3,rerolls:3,gold:0,dust:0,roll:rollRound(1)};persist()}sfx('page');UI.renderClimb();UI.go('climbS')};
+const relIco=r=>IMGS['ui_relic_'+r]?`<img src="${IMGS['ui_relic_'+r]}">`:RELICS[r].i;
+UI.renderClimb=function(){const C=CLR(),run=C.run;if(!run)return UI.go('home');const R=run.roll;const st=climbStage(R);const e=st.enemy;$('clCur').textContent=`✦ ${SAVE.gold}`;
+ const sk=HPX[R.cls][R.lsk];const curve=[0,0,0,0,0,0,0,0];R.deck.forEach(id=>curve[Math.min(7,CARDS[id].cost)]++);const mx=Math.max(1,...curve);const em=IMGS['ui_cls_'+R.cls];
+ const bossNext=R.r%10===0;
+ let h=`<div class="cl-top"><div class="cl-rnd">${R.r}<small> / ${CL_TOP}</small></div><div class="sp"></div><div class="tp-lives" style="margin:0">${'♥'.repeat(run.lives)}<span style="color:#4a3e36">${'♥'.repeat(Math.max(0,3-run.lives))}</span></div></div>
+  <div class="tp-prog"><i style="width:${(R.r-1)/CL_TOP*100}%"></i>${[10,20,30,40,50,60,70,80,90].map(m=>`<span style="left:${m}%"></span>`).join('')}</div>
+  <div class="note" style="margin:2px 0 6px">${bossNext?'👑 <b>Bell toll</b> — a keyholder guards this bell. A bell-chest waits beyond.':`Next bell-chest at toll ${Math.ceil(R.r/10)*10}.`} Every toll deals you a new hand, leader skill and Keepsakes.</div>
+  <div class="cl-vs"><div class="cl-side"><div class="pt" style="${IMGS.L_clem?`background-image:url(${IMGS.L_clem})`:''}">${em?`<img src="${em}" style="width:56px;height:56px;object-fit:contain">`:GLYPH[R.cls]}</div><b style="color:${CLS[R.cls].c}">${CLS[R.cls].n}</b>${sk.i} ${esc(sk.n)}<br><small>${sk.c} PP · ${sk.ops.map(opTx).join('. ')}</small></div>
+  <div class="cl-x">VS</div>
+  <div class="cl-side"><div class="pt" style="${e.art?`background-image:url(${e.art})`:''}">${e.art?'':esc(e.n[0])}</div><b>${esc(e.n)}</b><span style="color:${CLS[R.ecls].c}">${CLS[R.ecls].n}</span> · ❤ ${R.ehp} · AI ${['','easy','normal','hard'][R.ai]}</div></div>
+  ${st.boss?`<div class="rule"><b>Boss rule</b> — ${BOSSR[st.boss]}${typeof BOSS_TIP!=='undefined'&&BOSS_TIP[st.boss]?`<br><small style="color:#ffd75a">Tip: ${BOSS_TIP[st.boss]}</small>`:''}</div>`:''}${R.mods.map(m=>`<div class="rule"><b>${MODS[m].n}</b>: ${MODS[m].t}</div>`).join('')}
+  <div class="pp-card"><h4>Rolled Keepsakes <small>${R.relics.length}</small></h4><div class="cl-rel">${R.relics.map(r=>`<span data-cr="${r}">${relIco(r)}</span>`).join('')}</div><div class="pp-desc" id="clDesc">Tap a Keepsake to read it.</div></div>
+  <div class="pp-card"><h4>Your hand <small>${R.deck.length} cards</small></h4><div class="pp-curve">${curve.map((c,i)=>`<div style="height:${c/mx*100}%"><span>${i===7?'7+':i}</span></div>`).join('')}</div><div style="height:16px"></div>
+   <div class="dlist">${Object.entries(R.deck.reduce((o,id)=>(o[id]=(o[id]||0)+1,o),{})).sort((a,b)=>CARDS[a[0]].cost-CARDS[b[0]].cost).map(([id,n])=>`<span class="dchip" data-cc="${id}"><b>${CARDS[id].cost}</b>${esc(CARDS[id].n)} ×${n}</span>`).join('')}</div></div>
+  <div class="pp-card"><h4>This ascent</h4><div class="note" style="margin:0">Spoils so far: ✦ ${run.gold} · ◇ ${run.dust} · 🎲 ${run.rerolls} twists of fate</div><button class="btn ghost sm" id="clQuit" style="margin-top:8px">Abandon the ascent</button></div>`;
+ const b=$('clBody');b.innerHTML=h;$('clReroll').textContent=`🎲 Twist fate (${run.rerolls})`;$('clReroll').disabled=run.rerolls<=0;
+ b.querySelectorAll('[data-cr]').forEach(x=>x.onclick=()=>{const r=x.dataset.cr;$('clDesc').innerHTML=`<b>${esc(RELICS[r].n)}</b> — ${esc(RELICS[r].t)}`;sfx('tap')});
+ b.querySelectorAll('[data-cc]').forEach(x=>x.onclick=()=>UI.cardModal(x.dataset.cc,'shop'));
+ $('clQuit').onclick=()=>UI.confirm('Abandon the ascent? Your highest toll is kept.',()=>{C.best=Math.max(C.best,R.r-1);C.run=null;persist();UI.go('home');UI.homeInfo()})};
+$('clGo').onclick=()=>{sfx('click');UI.climbFight()};
+$('clReroll').onclick=()=>{const run=CLR().run;if(!run||run.rerolls<=0)return;run.rerolls--;run.roll=rollRound(run.roll.r);persist();sfx('rare');UI.renderClimb()};
+/* every 10 stairs cleared gives one more reroll */
+const _res31b=UI.result;UI.result=function(win){const st=G.stage;const r=st&&st.climb&&CLR().run?CLR().run.roll.r:0;_res31b.apply(UI,arguments);if(win&&r&&r%10===0&&CLR().run){CLR().run.rerolls++;persist()}};
+/* ---------- home: mode switch + tower panel ---------- */
+(()=>{const home=$('home');const menu=home.querySelector('.menu');if(!menu||$('modeSw'))return;
+ const sw=document.createElement('div');sw.className='modesw';sw.id='modeSw';sw.innerHTML='<button data-md="story">⚜ Campaign</button><button data-md="tower">♜ Hollow Spire</button>';menu.before(sw);
+ const tp=document.createElement('div');tp.id='towerPanel';menu.after(tp);
+ sw.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{SAVE.mode=b.dataset.md;persist();sfx('tap');UI.homeInfo()})})();
+UI.renderTowerPanel=function(){const C=CLR(),run=C.run;const tp=$('towerPanel');if(!tp)return;const em=IMGS.ui_tower_emblem;const r=run?run.roll.r:0;
+ tp.innerHTML=`<div class="tp-card" style="${IMGS.BG_tower?`background-image:url(${IMGS.BG_tower})`:''}"><div class="tp-em">${em?`<img src="${em}">`:TOWER_SVG}</div><div class="tp-t">The Hollow Spire</div><div class="tp-s">One hundred bells. A new hand at every toll. The fog is counting.</div>
+  <div class="tp-stats"><div><b>${C.cleared}</b>Spires conquered</div><div><b>${C.best}</b>Highest toll</div><div><b>${run?r:'—'}</b>Current toll</div></div>
+  ${run?`<div class="tp-prog"><i style="width:${(r-1)/CL_TOP*100}%"></i>${[10,20,30,40,50,60,70,80,90].map(m=>`<span style="left:${m}%"></span>`).join('')}</div><div class="tp-lives">${'♥'.repeat(run.lives)}<span style="color:#4a3e36">${'♥'.repeat(Math.max(0,3-run.lives))}</span></div>`:''}
+  <div class="tp-btns"><button class="btn" id="tpGo">${run?`▶ Resume · Toll ${r}`:'▶ Enter the Spire'}</button><button class="btn ghost" onclick="UI.studio()">🖼 Image Studio</button></div>
+  <div class="tp-mile">A new hand, leader skill and Keepsakes every toll · 3 embers · 3 twists of fate (+1 every 10 tolls)<br><b>Every toll</b> gold · <b>Every 10th</b> a keyholder + bell-chest (gold, dust, a card) · <b>Toll 50</b> a new Keepsake · <b>Toll 100</b> ✦800 · ◇300 · a Keepsake</div></div>`;
+ $('tpGo').onclick=()=>UI.climb()};
+const _hi31=UI.homeInfo;UI.homeInfo=function(){_hi31.apply(UI,arguments);const tw=SAVE.mode==='tower';$('home').classList.toggle('tower',tw);document.querySelectorAll('#modeSw [data-md]').forEach(b=>b.classList.toggle('on',b.dataset.md===(tw?'tower':'story')));
+ if(tw)UI.renderTowerPanel();const C=CLR();const hi=$('homeInfo');if(hi&&C.cleared)hi.textContent+=` · ♜ ${C.cleared} spire${C.cleared>1?'s':''} conquered`};
+/* ---------- image slots: tower background (WAI) + emblem (ChatGPT) ---------- */
+(()=>{const u={id:'ui_tower_emblem',n:'Tower · emblem',kind:'clear',size:'1024×1024 (1:1)',use:'Big emblem on the Tower panel of the home screen. Optional.',base:'',subj:'',tw:1};UIA.push(u);UI_BY[u.id]=u})();
+const _as31=allSlots;allSlots=function(){const s=_as31();if(!s.includes('BG_tower'))s.push('BG_tower');return s};
+const _sn31=slotName;slotName=function(s){if(s==='BG_tower')return 'Background · The Hollow Spire (Spire mode)';return _sn31(s)};
+const _pf31=promptFor;promptFor=function(s){
+ if(s==='BG_tower')return {title:'Background · The Hollow Spire',tool:'wai',kind:'opaque',size:'832x1216',use:'Behind Tower battles and the Tower panel on the home screen. No characters.',pos:`${PQ}, no humans, scenery, inside a colossal clock tower, endless spiral staircase rising into darkness, giant brass gears and clock faces on the walls, faint glowing fog drifting down the steps, warm lanterns on every landing, art deco details, moonlight through a high round window, dramatic perspective, from below, atmospheric, highly detailed background`,neg:'lowres, worst quality, low quality, bad quality, blurry, jpeg artifacts, signature, watermark, username, text, logo, 1girl, 1boy, human, people, character'};
+ if(s==='ui_tower_emblem'){const p=_pf31(s);p.pos='Subject: a game emblem for a tower-climbing mode: a tall art-deco clock tower silhouette inside a round gold medallion, a spiral staircase visible through its windows, a small glowing ember at the very top, wisps of grey fog curling around the base. Gold, burgundy and warm amber. Bold readable shapes, one thin gold rim.\nTransparent background (PNG with alpha), centered, filling about 85% of the canvas. No text, no letters, no numbers.';p.use+=' Make it in a NEW ChatGPT chat with no image attached.';return p}
+ return _pf31(s)};
+const _rs31=UI.renderStudio;UI.renderStudio=function(){_rs31.apply(this,arguments);const L=$('stuList');if(!L)return;
+ if(UI.stuTab==='bg'&&!L.querySelector('[data-tower]')){const r=UI.slotRow('BG_tower');r.dataset.tower=1;L.appendChild(r)}
+ if(UI.stuTab==='ui'&&!L.querySelector('[data-towerem]')){L.insertAdjacentHTML('beforeend','<div class="sec">Tower mode (optional)</div>');const r=UI.slotRow('ui_tower_emblem');r.dataset.towerem=1;L.appendChild(r)}};
+</script>
+<style>
+.bn-grid{display:grid;gap:8px;margin:10px 0}
+.bn{display:flex;gap:10px;align-items:center;text-align:left;padding:11px;border-radius:13px;border:1px solid var(--goldd);background:linear-gradient(180deg,rgba(48,30,26,.9),rgba(20,12,14,.95));color:#dcc;font-size:12px;line-height:1.35}
+.bn .ic{font-size:28px;width:40px;text-align:center;flex:none}
+.bn b{display:block;color:var(--bone);font-size:14px;font-family:"Cinzel",var(--fh)}
+.bn:active{transform:scale(.97)}
+.cl-boons{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.cl-boons span{font-size:11px;padding:2px 8px;border-radius:9px;background:rgba(201,164,106,.14);border:1px solid var(--goldd);color:#f1d79e}
+.tp-asc{text-align:center;font-size:11.5px;color:#ff9fb8;margin:-4px 0 8px;letter-spacing:.06em}
+</style>
+<script>
+/* ===== Tower mechanics: landing boons, win streak, Ascension ===== */
+const BOONS={
+ vigor:{i:'❤',n:'Kindled Blood',t:'+3 starting HP in every battle of this ascent.'},
+ relic:{i:'◈',n:'Collector\'s Pocket',t:'Every toll deals one extra Keepsake.'},
+ dice:{i:'🎲',n:'Gambler\'s Dice',t:'+2 twists of fate.'},
+ life:{i:'♥',n:'Rekindle',t:'Relight an ember (max 3).'},
+ purse:{i:'✦',n:'Black Purse',t:'+30% gold from every toll.'},
+ spark:{i:'✧',n:'First Strike',t:'Your first turn of every battle has +1 PP.'},
+ temper:{i:'⚒',n:'Forged Hand',t:'Every hand you are dealt trades its 2 weakest cards for Gold cards.'}};
+const asc=()=>CLR().cleared||0; /* Ascension = towers already cleared */
+/* enemies grow with Ascension; rewards too */
+const _rr31=rollRound;rollRound=function(r){const R=_rr31(r);const run=CLR().run;const A=asc();R.ehp+=A;if(A>=2&&R.ai<3)R.ai++;if(A>=3&&!R.mods.length&&r>=5)R.mods.push(pickR(Object.keys(MODS)));
+ const b=run&&run.boons||{};if(b.relic){const extra=Object.keys(RELICS).filter(x=>x!=='greed_ring'&&!R.relics.includes(x));if(extra.length)R.relics.push(pickR(extra))}
+ if(b.temper){for(let k=0;k<b.temper*2;k++){const golds=CL.filter(id=>(CARDS[id].cls===R.cls||CARDS[id].cls==='ne')&&CARDS[id].r==='G'&&!CARDS[id].rescue&&R.deck.filter(x=>x===id).length<2);const weak=R.deck.slice().sort((a,b)=>({B:0,S:1,G:2,L:3}[CARDS[a].r]-{B:0,S:1,G:2,L:3}[CARDS[b].r])||CARDS[a].cost-CARDS[b].cost)[0];if(golds.length&&weak&&CARDS[weak].r==='B'){R.deck.splice(R.deck.indexOf(weak),1,pickR(golds))}}}
+ return R};
+/* battle: vigor / spark */
+const _cf31=UI.climbFight;UI.climbFight=function(){const run=CLR().run;const b=run&&run.boons||{};const add=b.spark&&!(CLR().run.roll.relics.includes('first_spark'));if(add)run.roll.relics.push('first_spark');_cf31();if(add)run.roll.relics.pop();
+ try{if(b.vigor){const P0=G.P[0];P0.max+=3*b.vigor;P0.hp+=3*b.vigor;render()}}catch(e){}};
+/* results: streak + purse + ascension bonus, landing boons every 5 stairs */
+const _res31c=UI.result;UI.result=function(win){const st=G.stage;if(!st||!st.climb)return _res31c.apply(UI,arguments);const C=CLR();const run=C.run;const r=run?run.roll.r:0;const g0=SAVE.gold;const A0=asc();
+ if(run){run.streak=win?(run.streak||0)+1:0}
+ _res31c.apply(UI,arguments);
+ const run2=C.run;if(win){const base=SAVE.gold-g0;const mult=(run&&run.boons&&run.boons.purse?.3*run.boons.purse:0)+A0*.2+Math.min(.5,((run&&run.streak)||0)*.05);const bonus=Math.round(base*mult);
+  if(bonus>0){SAVE.gold+=bonus;if(run2)run2.gold+=bonus;const rw=document.querySelector('#rbody .rreward');if(rw)rw.insertAdjacentHTML('beforeend',`<br><span style="color:#ffd98a">+${bonus} bonus gold</span> <small>(${[run&&run.boons&&run.boons.purse?'purse':'',A0?'Ascension '+A0:'',run&&run.streak>1?'streak ×'+run.streak:''].filter(Boolean).join(' · ')})</small>`)}
+  if(run2&&r%5===0&&r%10!==0)run2.pendingBoon=1;persist()}};
+UI.boonPick=function(){const run=CLR().run;if(!run)return;const keys=shuffleA(Object.keys(BOONS).filter(k=>!(k==='life'&&run.lives>=3))).slice(0,3);
+ UI.modal(`<h3>The Belfry</h3><p class="note">Between the bells, Clementine left three gifts in the dark. Take one — it burns with you for the rest of the ascent.</p><div class="bn-grid">${keys.map(k=>`<button class="bn" data-bn="${k}"><span class="ic">${BOONS[k].i}</span><span><b>${BOONS[k].n}</b>${BOONS[k].t}</span></button>`).join('')}</div>`);UI.lock=true;
+ document.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{const k=x.dataset.bn;run.boons=run.boons||{};if(k==='dice')run.rerolls+=2;else if(k==='life')run.lives=Math.min(3,run.lives+1);else run.boons[k]=(run.boons[k]||0)+1;
+  if(k==='relic'||k==='temper')run.roll=rollRound(run.roll.r);run.pendingBoon=0;persist();UI.lock=false;UI.closeModal();sfx('rare');try{FX.confetti(30)}catch(e){}UI.renderClimb()})};
+const _rc31=UI.renderClimb;UI.renderClimb=function(){_rc31.apply(UI,arguments);const run=CLR().run;if(!run)return;
+ const bs=Object.entries(run.boons||{});const card=[...document.querySelectorAll('#clBody .pp-card h4')].find(h=>/This run/.test(h.textContent));
+ if(card)card.insertAdjacentHTML('afterend',`${asc()?`<div class="note" style="margin:0 0 4px;color:#ff9fb8">Ascension ${asc()}: foes +${asc()} HP${asc()>=2?', sharper minds':''}${asc()>=3?', always a floor rule':''} · spoils +${asc()*20}%</div>`:''}${run.streak>1?`<div class="note" style="margin:0 0 4px;color:#ffd98a">🔥 ${run.streak} wins unbroken · +${Math.min(50,run.streak*5)}% gold</div>`:''}${bs.length?`<div class="cl-boons">${bs.map(([k,n])=>`<span>${BOONS[k].i} ${BOONS[k].n}${n>1?' ×'+n:''}</span>`).join('')}</div>`:''}`);
+ if(run.pendingBoon)setTimeout(()=>UI.boonPick(),250)};
+const _tp31=UI.renderTowerPanel;UI.renderTowerPanel=function(){_tp31.apply(UI,arguments);const s=document.querySelector('#towerPanel .tp-s');if(s&&asc())s.insertAdjacentHTML('afterend',`<div class="tp-asc">ASCENSION ${asc()} · spoils +${asc()*20}%</div>`);
+ const m=document.querySelector('#towerPanel .tp-mile');if(m)m.insertAdjacentHTML('beforeend','<br><b>Every 5th</b> the Belfry: 1 of 3 blessings · <b>Win streaks</b> up to +50% gold · <b>Each conquest</b> raises the Ascension')};
+</script>
+<style>
+/* ===== v19 · Image Studio progress tracker ===== */
+.stp{border:1px solid var(--goldd);border-radius:14px;padding:10px 11px;margin:6px 0 10px;background:linear-gradient(180deg,rgba(40,26,22,.85),rgba(18,12,14,.92))}
+.stp .row{display:flex;align-items:center;gap:8px;font-size:12px;color:#cbb}
+.stp .row b{color:var(--bone);font-family:"Cinzel",var(--fh);font-size:13px}
+.stp .bar{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}.stp .bar i{display:block;height:100%;background:linear-gradient(90deg,#7fc27f,#c8f0a0)}
+.stp .pct{font-size:12px;color:#c8f0a0;min-width:38px;text-align:right}
+.stp .fam{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 10px;margin-top:8px}
+.stp .fam div{display:flex;align-items:center;gap:6px;font-size:11px;color:#bba;cursor:pointer}
+.stp .fam div .bar{height:4px}
+.stp .fam div.on{color:var(--bone)}
+.stp .acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.stp .acts .btn{flex:1;min-width:0}
+.stp .acts .btn.on{border-color:#c8f0a0;color:#c8f0a0}
+#stuList.hideDone .slot.done:not(.memslot),#stuList.hideDone .memgrp.done,#stuList.hideDone .slot.memslot.done{display:none}
+.slot.done>.sn b::after,.memslot.done>.sn b::after{content:" ✓";color:#9fe08f}
+.slot.miss.flash,.memgrp.flash{animation:stflash 1.2s ease-out}
+@keyframes stflash{0%,40%{box-shadow:0 0 0 2px #ffd98a,0 0 22px rgba(255,217,138,.6)}100%{box-shadow:none}}
+#stuJump{position:fixed;right:14px;bottom:calc(16px + var(--sab,0px));z-index:45;border-radius:24px;padding:11px 16px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 0 1px rgba(255,230,170,.35) inset;display:none}
+#stuS.on #stuJump.show{display:block}
+@media(min-width:700px){#stuJump{right:calc(50% - 226px)}}
+.stuTabCnt{font-size:10px;margin-left:4px;opacity:.75}
+</style>
+<script>
+/* which image a Studio row stands for, and whether it is done */
+const stuCode=row=>{const s=row.querySelector(':scope > .sn small');if(!s)return '';const t=s.textContent.trim();const m=t.match(/^(S_.+?)_1…/);return m?m[1]:t.split(' ')[0]};
+const slotDone=code=>{if(!code)return true;if(/^S_/.test(code)&&!IMGS[code]){const k=code.slice(2);return memImgs(k).length>0}return !!IMGS[code]};
+/* families for the overview: every slot in the game, grouped like the Studio tabs */
+const STU_FAM=[['ui','UI & effects',s=>/^(ui_|fx_|lz_)/.test(s)],['bg','Backgrounds',s=>/^BG_/.test(s)],['card','Cards',s=>/^C_/.test(s)],['chars','Characters',s=>/^(L_|X_|CG_)/.test(s)],['story','Story',s=>/^(S_|M_|E_|P_)/.test(s)]];
+function stuStats(){const all=allSlots();const seenS=new Set();const out={};STU_FAM.forEach(([k])=>out[k]={d:0,n:0});
+ all.forEach(s=>{let code=s;const m=s.match(/^S_(.+)_\d+$/);if(m){code='S_'+m[1];if(seenS.has(code))return;seenS.add(code)}const f=STU_FAM.find(x=>x[2](code));if(!f)return;out[f[0]].n++;if(slotDone(code))out[f[0]].d++});
+ return out}
+UI._stuHide=false;
+const _rs32=UI.renderStudio;UI.renderStudio=function(){_rs32.apply(this,arguments);try{UI.stuTrack()}catch(e){console.warn(e)}};
+UI.stuTrack=function(){const L=$('stuList');const B=$('stuBody');if(!L||!B)return;const tab=UI.stuTab;
+ /* mark rows */
+ let miss=0,tot=0;L.querySelectorAll('.slot').forEach(r=>{const c=stuCode(r);if(!c)return;const d=slotDone(c);r.classList.toggle('done',d);r.classList.toggle('miss',!d);tot++;if(!d)miss++});
+ L.querySelectorAll('.memgrp').forEach(g=>{g.classList.toggle('done',![...g.querySelectorAll('.slot')].some(r=>r.classList.contains('miss')))});
+ L.classList.toggle('hideDone',UI._stuHide);
+ /* tab counters */
+ const S=stuStats();if(S[tab]&&tot){S[tab]={d:tot-miss,n:tot}}B.querySelectorAll('.tabs .tab').forEach(t=>{const k=t.dataset.k||(t.dataset.ui?'ui':'');const st=S[k]||null;
+  let c=t.querySelector('.stuTabCnt');if(!st){if(c)c.remove();return}if(!c){c=document.createElement('span');c.className='stuTabCnt';t.appendChild(c)}c.textContent=st.d>=st.n?'✓':`${st.d}/${st.n}`});
+ /* overview panel */
+ let P=$('stuProg');if(!P){P=document.createElement('div');P.id='stuProg';P.className='stp';L.before(P)}
+ const D=Object.values(S).reduce((a,x)=>a+x.d,0),N=Object.values(S).reduce((a,x)=>a+x.n,0);
+ P.innerHTML=`<div class="row"><b>All images</b><div class="bar"><i style="width:${N?D/N*100:0}%"></i></div><span class="pct">${N?Math.floor(D/N*100):0}%</span></div><div class="row" style="margin-top:3px;font-size:11px">${D} of ${N} done · each story scene counts once (any of its 7 images)</div>
+  <div class="fam">${STU_FAM.map(([k,n])=>`<div class="${k===tab?'on':''}" data-fam="${k}"><span style="width:74px">${n}</span><span class="bar"><i style="width:${S[k].n?S[k].d/S[k].n*100:0}%"></i></span><span>${S[k].d}/${S[k].n}</span></div>`).join('')}</div>
+  ${tot?`<div class="acts"><button class="btn sm" id="stuNext">▼ Next missing (${miss})</button><button class="btn ghost sm ${UI._stuHide?'on':''}" id="stuHide">${UI._stuHide?'Show all':'Hide finished'}</button></div>`:''}`;
+ P.querySelectorAll('[data-fam]').forEach(x=>x.onclick=()=>{const k=x.dataset.fam;sfx('tap');UI.stuTab=k;UI._stuLast=null;UI.renderStudio();setTimeout(()=>UI.stuJump(true),60)});
+ const nb=$('stuNext');if(nb)nb.onclick=()=>UI.stuJump();const hb=$('stuHide');if(hb)hb.onclick=()=>{UI._stuHide=!UI._stuHide;sfx('tap');UI.stuTrack()};
+ /* floating jump button */
+ let J=$('stuJump');if(!J){J=document.createElement('button');J.id='stuJump';J.className='btn';$('stuS').appendChild(J);J.onclick=()=>UI.stuJump()}
+ J.textContent=miss?`▼ Next missing · ${miss}`:'✓ This tab is done';J.classList.toggle('show',tot>0);J.disabled=!miss};
+/* scroll to the next row that still needs an image (wraps around) */
+UI.stuJump=function(fromTop){const L=$('stuList');const body=L&&L.closest('.body');if(!L||!body)return;const rows=[...L.querySelectorAll('.slot.miss')].filter(r=>r.offsetParent!==null);if(!rows.length){toast('Everything in this tab has an image ✓');return}
+ const top=r=>r.getBoundingClientRect().top-body.getBoundingClientRect().top+body.scrollTop;
+ const codes=rows.map(stuCode);let i=fromTop||!UI._stuLast?-1:codes.indexOf(UI._stuLast);
+ if(i<0&&!fromTop&&UI._stuLast==null){const y=body.scrollTop+40;i=rows.findIndex(r=>top(r)>y)-1}
+ let t=rows[(i+1)%rows.length]||rows[0];UI._stuLast=stuCode(t);const target=t;
+ body.scrollTo({top:Math.max(0,top(target)-70),behavior:'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');sfx('tap')};
+/* keep the marks fresh after every upload / delete */
+const _store32=storeImg;storeImg=async function(){const r=await _store32.apply(this,arguments);if($('stuS').classList.contains('on'))setTimeout(()=>UI.stuTrack(),30);return r};
+const _rm32=removeImg;removeImg=async function(){const r=await _rm32.apply(this,arguments);if($('stuS').classList.contains('on'))setTimeout(()=>UI.stuTrack(),30);return r};
+</script>
+<style>
+/* ===== v19 · Tower roguelite layer: you grow, the fog grows ===== */
+.rw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0 4px}
+.rw{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:12px 6px;border-radius:14px;border:1px solid var(--goldd);background:linear-gradient(180deg,rgba(52,32,26,.95),rgba(20,12,14,.97));color:#dcc;font-size:10.5px;line-height:1.3;min-height:170px;position:relative;overflow:hidden}
+.rw::before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 22%,rgba(233,201,143,.06) 0 6deg,transparent 6deg 18deg);pointer-events:none}
+.rw .k{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.rw .ic{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;background:rgba(0,0,0,.35);border:1px solid var(--goldd)}
+.rw .ic img{width:40px;height:40px;object-fit:contain}
+.rw b{font-family:"Cinzel",var(--fh);font-size:12.5px;color:var(--bone)}
+.rw.rare{border-color:#c9a0ff;box-shadow:0 0 14px rgba(180,140,255,.25)}.rw.rare .k{color:#d6b8ff}
+.rw.att .ic{font-family:"Cinzel",serif}
+.rw:active{transform:scale(.96)}
+.rw-skip{text-align:center;font-size:11px;color:#a99;margin-top:6px}
+.ru-sec{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.ru-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#dcc}
+.ru-chip img{width:16px;height:16px;object-fit:contain}
+.ru-chip .st{color:#ffd75a;letter-spacing:-1px}
+.tp-rules{display:grid;gap:6px;text-align:left}.tp-rules div{display:flex;gap:9px;align-items:center;font-size:11px;color:#bba;line-height:1.3}.tp-rules .i{width:28px;height:28px;flex:none;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);border:1px solid var(--line);font-size:14px}.tp-rules b{color:var(--bone);font-size:11.5px}
+.fogbar{display:flex;align-items:center;gap:8px;font-size:11px;color:#b9a3c9;margin:6px 0}
+.fogbar .bar{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden}.fogbar .bar i{display:block;height:100%;background:linear-gradient(90deg,#6a5a8a,#c9b8ff)}
+</style>
+<script>
+/* --- your growth: kept Keepsakes, class Attunement (cards of that class enter upgraded), boons --- */
+const ATT_MAX=3,KEEP_MAX=8;
+const runX=()=>{const run=CLR().run;if(run){run.keep=run.keep||[];run.att=run.att||{};run.boons=run.boons||{}}return run};
+/* --- the fog's growth: tiers that switch on as you climb --- */
+const FOG_TIERS=[[1,'The fog stirs in the bell shafts.'],[20,'Hollowed guards: enemy followers +0/+1.'],[40,'The fog bends the rules — a second floor rule.'],[60,'Iron-hearted foes: +3 HP.'],[80,'The Collector is watching: a keyholder every 5 tolls.']];
+const fogTier=r=>FOG_TIERS.filter(t=>r>=t[0]).length-1;
+const _rr33=rollRound;rollRound=function(r){let R=_rr33(r);const run=runX();
+ if(r>=80&&r%5===0&&!R.hero){const h=pickR(HER);R.hero=h.id;R.ecls=h.cls;R.ecard=null;R.ehp=15+Math.floor(r/7)+asc()}
+ if(r>=20&&!R.mods.includes('elite'))R.mods.push('elite');
+ if(r>=40&&R.mods.length<2){const m=pickR(Object.keys(MODS).filter(x=>!R.mods.includes(x)));R.mods.push(m)}
+ if(r>=60)R.ehp+=3;if(r>=30)R.ehp+=Math.floor((r-30)/10)*2;
+ /* fleeting keepsakes this stair: 1 (+1 per Pocket boon); your kept ones are added at battle time */
+ const b=run&&run.boons||{};const keep=run?run.keep:[];R.relics=R.relics.filter(x=>!keep.includes(x)).slice(0,1+(b.relic||0));
+ return R};
+/* battle: kept relics join, attuned classes enter upgraded */
+const _cf33=UI.climbFight;UI.climbFight=function(){const run=runX();if(!run)return _cf33();const R=run.roll;const base=R.relics.slice();R.relics=base.concat(run.keep.filter(x=>!base.includes(x)));
+ try{_cf33()}finally{R.relics=base}
+ try{const a=run.att[R.cls]||0;if(a>0){const P0=G.P[0];P0.deck.concat(P0.hand).forEach(c=>{if(CARDS[c.id].cls===R.cls)c.lv=Math.min(3,(c.lv||0)+a)});render()}}catch(e){}};
+/* --- reward after every win (landings keep their boons, bosses give rare picks) --- */
+const _res33=UI.result;UI.result=function(win){const st=G.stage;const run=runX();const r=st&&st.climb&&run?run.roll.r:0;_res33.apply(UI,arguments);
+ const run2=runX();if(win&&run2&&r&&r<CL_TOP&&!run2.pendingBoon){run2.pendingReward=r%10===0?'rare':'norm';persist()}};
+function rewardOptions(kind){const run=runX();const opts=[];const R=run.roll;
+ const relPool=Object.keys(RELICS).filter(x=>x!=='greed_ring'&&!run.keep.includes(x));const rare=x=>['R','L'].includes(RELICS[x].r);
+ if(run.keep.length<KEEP_MAX&&relPool.length){const pool=kind==='rare'?relPool.filter(rare):relPool.filter(x=>!rare(x));const x=pickR(pool.length?pool:relPool);opts.push({t:'keep',x,rare:rare(x)})}
+ const cls=shuffleA(CLASSES().filter(c=>(run.att[c]||0)<ATT_MAX));if(cls.length){const c=(run.att[R.cls]||0)<ATT_MAX&&Math.random()<.5?R.cls:cls[0];opts.push({t:'att',c,n:kind==='rare'?2:1})}
+ const small=kind==='rare'?[{t:'boon'},{t:'life'},{t:'gold',n:120}]:[{t:'dice'},{t:'gold',n:40},{t:'heal'}];
+ const s=pickR(small.filter(o=>!(o.t==='life'&&run.lives>=3)&&!(o.t==='heal'&&run.lives>=3)));opts.push(s||{t:'dice'});
+ while(opts.length<3)opts.push({t:'dice'});return shuffleA(opts)}
+const rwHTML=o=>{if(o.t==='keep'){const R=RELICS[o.x];return `<div class="k">Keepsake · bound</div><div class="ic">${relIco(o.x)}</div><b>${esc(R.n)}</b>${esc(R.t)}`}
+ if(o.t==='att'){const lv=(runX().att[o.c]||0);return `<div class="k">Resonance</div><div class="ic" style="color:${CLS[o.c].c};border-color:${CLS[o.c].c}">${IMGS['ui_cls_'+o.c]?`<img src="${IMGS['ui_cls_'+o.c]}">`:GLYPH[o.c]}</div><b style="color:${CLS[o.c].c}">${CLS[o.c].n} ${'★'.repeat(Math.min(ATT_MAX,lv+o.n))}</b>Whenever you are dealt ${CLS[o.c].n}, its cards burn brighter: +${Math.min(ATT_MAX,lv+o.n)} upgrade.`}
+ if(o.t==='boon')return `<div class="k">Boon</div><div class="ic">✶</div><b>The Belfry</b>Choose one of three blessings.`;
+ if(o.t==='life')return `<div class="k">Rekindle</div><div class="ic" style="color:#ff6f91">🜂</div><b>+1 Ember</b>Up to 3.`;
+ if(o.t==='heal')return `<div class="k">Hearthside</div><div class="ic" style="color:#ff6f91">🜂</div><b>Relight</b>Relight an ember (max 3).`;
+ if(o.t==='gold')return `<div class="k">Black Purse</div><div class="ic" style="color:#ffd98a">✦</div><b>+${o.n} gold</b>Paid now — yours even if the ascent fails.`;
+ return `<div class="k">Twist of Fate</div><div class="ic">🎲</div><b>+2 Twists</b>Redeal a toll you don't like.`};
+UI.rewardPick=function(){const run=runX();if(!run||!run.pendingReward)return;const kind=run.pendingReward;const O=rewardOptions(kind);
+ UI.modal(`<h3>${kind==='rare'?'A Keyholder\'s Spoils':'Spoils of the Toll'}</h3><p class="note">Take one. Bound Keepsakes and Resonance stay with you for the whole ascent.</p><div class="rw-grid">${O.map((o,i)=>`<button class="rw ${o.rare||kind==='rare'&&o.t!=='gold'?'rare':''} ${o.t==='att'?'att':''}" data-rw="${i}">${rwHTML(o)}</button>`).join('')}</div><div class="rw-skip">Bound ${run.keep.length}/${KEEP_MAX} Keepsakes · Resonance max ★★★</div>`);UI.lock=true;
+ document.querySelectorAll('[data-rw]').forEach(x=>x.onclick=()=>{const o=O[+x.dataset.rw];
+  if(o.t==='keep')run.keep.push(o.x);else if(o.t==='att')run.att[o.c]=Math.min(ATT_MAX,(run.att[o.c]||0)+o.n);else if(o.t==='life'||o.t==='heal')run.lives=Math.min(3,run.lives+1);else if(o.t==='gold'){SAVE.gold+=o.n;run.gold+=o.n}else if(o.t==='dice')run.rerolls+=2;
+  run.pendingReward=null;if(o.t==='boon')run.pendingBoon=1;run.roll.relics=run.roll.relics.filter(y=>!run.keep.includes(y));if(!run.roll.relics.length){const f=Object.keys(RELICS).filter(y=>y!=='greed_ring'&&!run.keep.includes(y));if(f.length)run.roll.relics.push(pickR(f))}persist();UI.lock=false;UI.closeModal();sfx('rare');try{FX.confetti(24)}catch(e){}UI.renderClimb()})};
+/* round screen: show your growth + the fog */
+const _rc33=UI.renderClimb;UI.renderClimb=function(){const run=runX();const pend=run&&run.pendingReward&&!run.pendingBoon;_rc33.apply(UI,arguments);if(!run)return;const r=run.roll.r;
+ const relCard=[...document.querySelectorAll('#clBody .pp-card h4')].find(h=>/Rolled Keepsakes/.test(h.textContent));
+ if(relCard){relCard.firstChild.textContent='Keepsakes ';const box=relCard.parentElement.querySelector('.cl-rel');if(box&&run.keep.length){box.insertAdjacentHTML('afterbegin',run.keep.map(x=>`<span data-cr="${x}" style="border-color:#c9a0ff;box-shadow:0 0 8px rgba(180,140,255,.3)">${relIco(x)}</span>`).join(''));box.querySelectorAll('[data-cr]').forEach(e=>e.onclick=()=>{const k=e.dataset.cr;$('clDesc').innerHTML=`<b>${esc(RELICS[k].n)}</b>${run.keep.includes(k)?' <small style="color:#d6b8ff">(bound)</small>':' <small>(this toll only)</small>'} — ${esc(RELICS[k].t)}`;sfx('tap')})}
+  relCard.querySelector('small').textContent=`${run.keep.length} bound · ${run.roll.relics.length} this toll`}
+ const top=document.querySelector('#clBody .note');const ft=fogTier(r);const next=FOG_TIERS[ft+1];
+ if(top)top.insertAdjacentHTML('afterend',`<div class="fogbar"><span>🌫 Hollowing ${ft+1}/5</span><div class="bar"><i style="width:${(ft+1)/5*100}%"></i></div><span>${next?`next at ${next[0]}`:'max'}</span></div><div class="note" style="margin:0 0 6px;color:#b9a3c9">${FOG_TIERS[ft][1]}${next?` Next: ${next[1]}`:''}</div>`);
+ const att=Object.entries(run.att).filter(([c,n])=>n>0);const me=document.querySelector('#clBody .cl-side');
+ if(me){const a=run.att[run.roll.cls]||0;if(a)me.insertAdjacentHTML('beforeend',`<div style="margin-top:4px;color:#ffd75a;font-size:11px">Resonance ${'★'.repeat(a)} · cards +${a}</div>`)}
+ const rc=[...document.querySelectorAll('#clBody .pp-card h4')].find(h=>/This run/.test(h.textContent));
+ if(rc&&att.length)rc.insertAdjacentHTML('afterend',`<div class="ru-sec">${att.map(([c,n])=>`<span class="ru-chip" style="border-color:${CLS[c].c}66"><span style="color:${CLS[c].c}">${CLS[c].n}</span><span class="st">${'★'.repeat(n)}</span></span>`).join('')}</div>`);
+ if(pend)setTimeout(()=>UI.rewardPick(),260)};
+/* the tower panel explains the loop */
+const _tp33=UI.renderTowerPanel;UI.renderTowerPanel=function(){_tp33.apply(UI,arguments);const m=document.querySelector('#towerPanel .tp-mile');if(!m)return;
+ const L=[['🎲','A new hand every toll','random deck, leader skill & Keepsakes'],['✦','After every win','bind a Keepsake, gain Resonance, or a gift'],['⛪','Every 5th toll','the Belfry — 1 of 3 blessings'],['🔔','Every 10th toll','a keyholder guards a bell-chest'],['🌫','The Hollowing','the fog grows every 20 tolls'],['🔥','3 embers · 3 twists','lose all embers and the ascent ends'],['👑','Toll 100','✦800 · ◇300 · a Keepsake · Ascension +1']];
+ m.innerHTML=`<div class="tp-rules">${L.map(([i,t,d])=>`<div><span class="i">${i}</span><span><b>${t}</b><br>${d}</span></div>`).join('')}</div>`};
+</script>
+<style>
+/* tower home: scrollable, compact header so the panel always fits */
+#home.tower{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(20px + var(--sab,0px))}
+#home.tower .logo{margin-top:52px;font-size:clamp(30px,9vw,40px);line-height:1.05}
+#home.tower .sub{display:none}
+#home.tower .homeinfo{margin-top:12px}
+#home .modesw{flex:none;margin-top:14px}#home #towerPanel{flex:none}
+</style>
+<style>
+/* ===== v20.3 · story sprites are shown as full-screen portraits (the generated background is kept) ===== */
+#vn .vspr{left:0!important;right:0;top:0;bottom:0;width:100%!important;height:100%!important;transform:none!important;background-size:cover!important;background-position:center 12%!important;
+ -webkit-mask:linear-gradient(to bottom,#000 52%,rgba(0,0,0,.55) 70%,transparent 90%)!important;mask:linear-gradient(to bottom,#000 52%,rgba(0,0,0,.55) 70%,transparent 90%)!important;filter:none}
+#vn .vspr.cut{background-size:contain!important;background-position:center bottom!important}
+</style>
+<script>
+/* ---------- 1. cut the plain background out of story sprites (P_) when they are uploaded ---------- */
+async function cutSprite(blob){try{
+ const bmp=await createImageBitmap(blob);const sc=Math.min(1,1400/Math.max(bmp.width,bmp.height));const W=Math.round(bmp.width*sc),H=Math.round(bmp.height*sc);
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,W,H);const im=g.getImageData(0,0,W,H);const d=im.data;
+ /* border colour: median of the outer ring */
+ const ring=[];const push=(x,y)=>{const i=(y*W+x)*4;ring.push([d[i],d[i+1],d[i+2]])};for(let x=0;x<W;x+=2){push(x,0);push(x,H-1)}for(let y=0;y<H;y+=2){push(0,y);push(W-1,y)}
+ const med=k=>{const a=ring.map(c=>c[k]).sort((p,q)=>p-q);return a[a.length>>1]};const bg=[med(0),med(1),med(2)];
+ const dist=i=>{const r=d[i]-bg[0],gg=d[i+1]-bg[1],b=d[i+2]-bg[2];return Math.sqrt(r*r*.3+gg*gg*.59+b*b*.11)*1.6};
+ const near=ring.filter(c=>{const r=c[0]-bg[0],gg=c[1]-bg[1],b=c[2]-bg[2];return Math.sqrt(r*r*.3+gg*gg*.59+b*b*.11)*1.6<34}).length/ring.length;
+ if(near<.7)return null;/* background is not plain — leave the image alone */
+ const TOL=34;const N=W*H;const bgm=new Uint8Array(N);const q=new Int32Array(N);let qh=0,qt=0;
+ const seed=(x,y)=>{const p=y*W+x;if(!bgm[p]&&dist(p*4)<TOL){bgm[p]=1;q[qt++]=p}};
+ for(let x=0;x<W;x++){seed(x,0);seed(x,H-1)}for(let y=0;y<H;y++){seed(0,y);seed(W-1,y)}
+ while(qh<qt){const p=q[qh++];const x=p%W,y=(p-x)/W;if(x>0)seed(x-1,y);if(x<W-1)seed(x+1,y);if(y>0)seed(x,y-1);if(y<H-1)seed(x,y+1)}
+ const frac=qt/N;if(frac<.08||frac>.88)return null;
+ /* soft edge: background → 0, pixels touching background → partial alpha by colour distance */
+ for(let p=0;p<N;p++){const i=p*4;if(bgm[p]){d[i+3]=0;continue}const x=p%W,y=(p-x)/W;let edge=false;for(let dy=-1;dy<=1&&!edge;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&bgm[yy*W+xx]){edge=true;break}}
+  if(edge){const a=Math.min(1,dist(i)/(TOL*2.2));d[i+3]=Math.round(255*Math.max(.25,a))}}
+ g.putImageData(im,0,0);
+ const out=await new Promise(res=>cv.toBlob(res,'image/webp',.92));return out&&out.size>0?out:await new Promise(res=>cv.toBlob(res,'image/png'))}catch(e){console.warn('cutSprite',e);return null}}
+/* the VN sprite knows whether its picture was cut */
+(()=>{const el=$('vnSpr');if(!el)return;const f=()=>{const st=el.getAttribute('style')||'';const m=st.match(/url\(["']?([^"')]+)/);let cut=false;if(m&&SAVE&&SAVE.cutP){for(const s in SAVE.cutP){if(IMGS[s]===m[1]){cut=true;break}}}el.classList.toggle('cut',cut)};new MutationObserver(f).observe(el,{attributes:true,attributeFilter:['style']})})();
+/* ---------- 2. prompts ---------- */
+const _pf34=promptFor;promptFor=function(s){const p=_pf34(s);if(!p||!p.pos)return p;
+ /* story sprites: flat light background so the game can cut it out */
+ if(/^P_/.test(s)){p.pos=p.pos.replace('simple dark background, soft rim light','grand hotel interior at night, warm lantern light, blurry background, depth of field, soft rim light').replace('simple dark background','grand hotel interior at night, blurry background, depth of field');
+  p.use='Story portrait — shown full screen whenever she speaks, fading into the dialogue box. Keep her face in the upper half; the softly blurred hotel background is used as-is (no cut-out needed).'}
+ /* spell / amulet / no-human cards: the half-body hint does not apply */
+ if(/^C_/.test(s)&&/no humans/.test(p.pos))p.use='Card art for a spell or amulet: a scene or object only, no characters. Shown small inside the card window. 832×1216.';
+ /* intimate scenes: make sure the place from the story is drawn */
+ if(/^S_/.test(s)&&!/detailed background/.test(p.pos))p.pos+=', detailed background';
+ return p};
+/* Shield Wall: no more lion */
+try{CARDS.sw16.scene='shield, multiple shields, row of large steel kite shields standing side by side, overlapping shields forming a solid wall, plain red and silver painted shields, iron rivets, golden magic barrier glowing between the shields, sparks bouncing off the shields, broken arrows on the ground, stone castle gate in background, dusk, dramatic rim lighting'}catch(e){}
+const _pf34b=promptFor;promptFor=function(s){const p=_pf34b(s);if(s==='C_sw16'&&p){p.neg=(p.neg||'')+', animal, lion, dragon, eagle, bird, creature, monster, face, emblem, crest, coat of arms, heraldry, hands'}return p};
+</script>
+<style>
+/* ===== v20 · Hearth & Harvest: weather, daily tasks, neighbours, VIP guests, mastery, collection ===== */
+.hz-strip{display:flex;gap:6px;margin:0 0 8px}
+.hz-chip{flex:1;display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:12px;border:1px solid var(--line);background:rgba(20,14,14,.75);font-size:11px;color:#cbb;cursor:pointer;min-width:0}
+.hz-chip .i{font-size:20px;flex:none}
+.hz-chip b{display:block;color:var(--bone);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hz-chip span{min-width:0}
+.hz-chip.ready{border-color:#ffd98a;box-shadow:0 0 10px rgba(255,217,138,.3)}
+.hz-q{display:flex;align-items:center;gap:9px;padding:9px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);margin-bottom:7px;font-size:12px}
+.hz-q .i{font-size:20px;width:26px;text-align:center}
+.hz-q .t{flex:1}.hz-q .t b{color:var(--bone)}
+.hz-q .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.08);margin-top:4px;overflow:hidden}.hz-q .bar i{display:block;height:100%;background:#9fe08f}
+.hz-q.done{border-color:#9fe08f}
+.hz-vip{display:flex;gap:10px;align-items:center;padding:9px;border-radius:13px;border:1px solid #ffd98a;background:linear-gradient(90deg,rgba(90,60,20,.55),rgba(30,18,14,.9));margin-bottom:10px;box-shadow:0 0 14px rgba(255,217,138,.18)}
+.hz-vip .pt{width:52px;height:52px;border-radius:50%;flex:none;background:#2a1a20 center 15%/cover;border:2px solid #ffd98a;display:flex;align-items:center;justify-content:center;font-family:"Cinzel",serif;color:#ffd98a;font-size:20px}
+.hz-vip .t{flex:1;min-width:0;font-size:11.5px;color:#dcc}.hz-vip .t b{color:#ffe3a6;font-size:13px;display:block}.hz-vip .t i{color:#cbb}
+.hz-vip .want{font-size:26px;text-align:center;line-height:1}.hz-vip .want small{display:block;font-size:9.5px;color:#cbb}
+.hz-book{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.hz-book div{text-align:center;font-size:9.5px;color:#bba;padding:6px 2px;border-radius:9px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.hz-book div .ic{font-size:22px;display:block}.hz-book div.no{opacity:.3}.hz-book .st{color:#ffd75a;font-size:9px;letter-spacing:-1px}
+.hz-gold{animation:hzgold 1s ease-out}
+@keyframes hzgold{0%{box-shadow:0 0 0 3px #ffe9a8,0 0 30px #ffd98a}100%{box-shadow:none}}
+</style>
+<script>
+/* ---------- weather of the day ---------- */
+const HZ_W=[{k:'sun',i:'☀',n:'Clear skies',t:'A calm day on the farm.'},{k:'rain',i:'🌧',n:'Soft rain',t:'Every growing crop is watered for you.'},{k:'gold',i:'🌅',n:'Golden hour',t:'Golden crops (×3 harvest) are three times as common.'},{k:'fog',i:'🌫',n:'Fog day',t:'More pests — but each one you clear gives triple XP.'},{k:'wind',i:'🍃',n:'Harvest wind',t:'+1 extra crop from every harvest.'}];
+const hzHash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const hzWeather=()=>HZ_W[hzHash(today()+'w')%HZ_W.length];
+/* ---------- daily tasks ---------- */
+const HZ_QP=[{k:'harvest',i:'🌾',f:n=>`Harvest ${n} crops`,n:[10,16,24]},{k:'product',i:'🥚',f:n=>`Collect ${n} animal goods`,n:[3,5,7],need:()=>FARM().pen.length>0},{k:'cook',i:'🍲',f:n=>`Cook ${n} dishes`,n:[2,3,4]},{k:'order',i:'📦',f:n=>`Deliver ${n} order${n>1?'s':''}`,n:[1,2,3]},{k:'earn',i:'✦',f:n=>`Earn ${n} gold here`,n:[60,100,150]},{k:'vip',i:'👑',f:()=>`Serve a VIP guest`,n:[1]},{k:'pest',i:'🐛',f:n=>`Clear ${n} pests`,n:[2,3,4]}];
+function hzQ(){const Q=SAVE.hzq=SAVE.hzq||{};if(Q.list&&Q.list.some(q=>q.k==='visit'))Q.day='';if(Q.day!==today()){const pool=HZ_QP.filter(p=>!p.need||p.need());const h=hzHash(today()+'q');const pick=[];let j=h;while(pick.length<3&&pick.length<pool.length){const p=pool[j%pool.length];if(!pick.includes(p))pick.push(p);j=Math.floor(j/7)+13}
+  Q.day=today();Q.list=pick.map((p,i)=>({k:p.k,n:p.n[(h>>(i*3))%p.n.length],got:0,cl:false}));Q.bonus=false}return Q}
+window.lzEv=function(type,n,k){try{const Q=hzQ();let ch=false;Q.list.forEach(q=>{if(q.k===type&&q.got<q.n){q.got=Math.min(q.n,q.got+n);ch=true}});if(ch)persist()}catch(e){}};
+const hzRew=q=>({g:20+Math.round(q.n*(q.k==='earn'?.3:q.k==='harvest'?2:8)),d:3+(q.k==='vip'?3:0)});
+UI.hzTasks=function(){const Q=hzQ();const P=HZ_QP;const all=Q.list.every(q=>q.cl);
+ UI.modal(`<h3>📜 Today's errands</h3><p class="note">Clementine's list for the day. New errands every midnight.</p>${Q.list.map((q,i)=>{const p=P.find(x=>x.k===q.k);const r=hzRew(q);const done=q.got>=q.n;return `<div class="hz-q ${q.cl?'done':''}"><span class="i">${p.i}</span><span class="t"><b>${p.f(q.n)}</b> · ✦${r.g} ◇${r.d}<div class="bar"><i style="width:${q.got/q.n*100}%"></i></div></span>${q.cl?'<span style="color:#9fe08f">✓</span>':`<button class="btn sm ${done?'':'ghost'}" data-hq="${i}" ${done?'':'disabled'}>${done?'Claim':q.got+'/'+q.n}</button>`}</div>`}).join('')}
+  <div class="hz-q ${Q.bonus?'done':''}"><span class="i">🎁</span><span class="t"><b>All three done</b> · ✦60 ◇12</span>${Q.bonus?'<span style="color:#9fe08f">✓</span>':`<button class="btn sm ${all?'':'ghost'}" data-hb ${all?'':'disabled'}>Chest</button>`}</div><div class="mrow"><button class="btn" onclick="UI.closeModal()">Close</button></div>`);
+ document.querySelectorAll('[data-hq]').forEach(b=>b.onclick=()=>{const q=Q.list[+b.dataset.hq];const r=hzRew(q);q.cl=true;SAVE.gold+=r.g;SAVE.dust+=r.d;persist();sfx('coin');toast(`+${r.g} gold · +${r.d} dust`);UI.hzTasks();UI.lzRender()});
+ const hb=document.querySelector('[data-hb]');if(hb)hb.onclick=()=>{Q.bonus=true;SAVE.gold+=60;SAVE.dust+=12;persist();sfx('rare');try{FX.confetti(40)}catch(e){}toast('+60 gold · +12 dust');UI.hzTasks();UI.lzRender()}};
+/* ---------- weather effects + golden crops ---------- */
+const _tp35=tapPlot;tapPlot=function(i,el){const f=FARM();const p=f.plots[i];const w=hzWeather().k;const pest=p&&plotEv(p);const ripe=p&&!pest&&plotLeft(p)<=0;const b0=p?(f.barn[p.s]||0):0;
+ _tp35(i,el);
+ if(pest){lzEv('pest',1);if(w==='fog'){gainXp(f,2,'Farm')}}
+ if(ripe){const y=(f.barn[p.s]||0)-b0;let extra=w==='wind'?1:0;const gch=w==='gold'?.15:.05;if(Math.random()<gch){extra+=y*2;setTimeout(()=>{toast(`✨ Golden ${LZ_CROP[p.s].n}! ×3 harvest`);const e=document.querySelector(`[data-pl="${i}"]`);if(e){e.classList.add('hz-gold')}},50);sfx('rare')}if(extra){addB(p.s,extra);persist()}}};
+const _ha35=UI.lzHarvestAll;UI.lzHarvestAll=function(){const f=FARM();const w=hzWeather().k;const ripe=f.plots.map((p,i)=>p&&!plotEv(p)&&plotLeft(p)<=0?{i,s:p.s}:null).filter(Boolean);const pests=f.plots.filter(p=>p&&plotEv(p)).length;
+ _ha35.apply(UI,arguments);if(pests){lzEv('pest',pests);if(w==='fog')gainXp(f,2*pests,'Farm')}
+ let gold=0;ripe.forEach(r=>{let extra=w==='wind'?1:0;if(Math.random()<(w==='gold'?.15:.05)){extra+=LZ_CROP[r.s].y*2;gold++}if(extra)addB(r.s,extra)});if(gold){setTimeout(()=>toast(`✨ ${gold} golden harvest${gold>1?'s':''}!`),400);sfx('rare')}persist()};
+const _pl35=plant;plant=function(i,s){const ok=_pl35(i,s);if(ok&&hzWeather().k==='fog'){const p=FARM().plots[i];if(p&&!p.ev&&Math.random()<.5)p.ev={at:Date.now()+growMs(s)*(.2+Math.random()*.5),k:Math.random()<.5?'🐛':'🌿'}}return ok};
+/* ---------- recipe mastery ---------- */
+window.mastStars=d=>{const n=(Rz().mast||{})[d]||0;return n>=25?3:n>=10?2:n>=3?1:0};
+/* ---------- VIP guests ---------- */
+const HZ_VIPL=['Something warm tonight, Proprietor.','I heard your kitchen is the talk of the floors.','Surprise me — no, wait. That one.','I\'ll pay double if it\'s still hot.','Clementine says you cook like you duel. Prove it.','One plate, and a quiet corner, please.'];
+function hzVipPool(){const L=[{id:'clem',n:'Clementine'}];HER.forEach(h=>{if((SAVE.aff[h.id]||0)>0)L.push({id:h.id,n:h.n})});if(typeof RESCUE!=='undefined')RESCUE.forEach(r=>{if(freed(r.id))L.push({id:r.id,n:r.n})});if(typeof GUESTS!=='undefined')GUESTS.forEach(g=>{if(SAVE.seen&&SAVE.seen[gKey(g)])L.push({id:g.id,n:g.n})});return L}
+const hzPortrait=id=>IMGS['P_'+id]||IMGS['L_'+id]||'';
+function hzVipTick(){const R=Rz();const now=Date.now();if(R.vip&&now>R.vip.until){R.vip=null;R.vipNext=now+15*60000}
+ if(!R.vip&&now>=(R.vipNext||0)&&R.cnt.length){const recs=Object.keys(LZ_REC).filter(k=>LZ_REC[k].lv<=R.lv);const onC=R.cnt.map(c=>c.d);const d=Math.random()<.6&&onC.length?pickHz(onC):pickHz(recs);const who=pickHz(hzVipPool());R.vip={id:who.id,n:who.n,d,line:pickHz(HZ_VIPL),until:now+30*60000};persist()}}
+const pickHz=a=>a[Math.floor(Math.random()*a.length)];
+UI.hzServe=function(){const R=Rz();const v=R.vip;if(!v)return;const c=R.cnt.find(x=>x.d===v.d&&x.n>0);if(!c){sfx('error');toast(`Cook ${LZ_REC[v.d].n} first — then serve it`);return}
+ c.n--;if(c.n<=0)R.cnt.splice(R.cnt.indexOf(c),1);const tip=dishPrice(v.d)*6+10;SAVE.gold+=tip;R.xp+=5;restTick();lzEv('vip',1);R.vip=null;R.vipNext=Date.now()+(20+Math.random()*20)*60000;persist();sfx('rare');try{FX.confetti(30)}catch(e){}
+ UI.modal(`<div style="text-align:center"><div class="hz-vip" style="justify-content:center;border:0;background:none;box-shadow:none"><div class="pt" style="${hzPortrait(v.id)?`background-image:url(${hzPortrait(v.id)})`:''}">${hzPortrait(v.id)?'':esc(v.n[0])}</div></div><h3>${esc(v.n)} is delighted</h3><p style="font-style:italic;color:#dcc">“${['Perfect. Exactly how I like it.','You remembered. That\'s… rather sweet.','I\'m telling everyone on my floor.','Keep the change, Proprietor.'][Math.floor(Math.random()*4)]}”</p><p class="note">Tip ✦ ${tip} · +5 kitchen XP</p><div class="mrow"><button class="btn" onclick="UI.closeModal();UI.lzRender()">Lovely</button></div></div>`)};
+/* ---------- render additions ---------- */
+const _lr35=UI.lzRender;UI.lzRender=function(){const w=hzWeather();
+ if(w.k==='rain'){FARM().plots.forEach(p=>{if(p&&!p.w&&plotLeft(p)>0){p.w=1;p.t-=growMs(p.s)*.2}})}
+ hzVipTick();_lr35.apply(UI,arguments);const b=$('leiBody');if(!b||UI._kit&&UI._kit.on)return;
+ const Q=hzQ();const ready=Q.list.some(q=>q.got>=q.n&&!q.cl)||(Q.list.every(q=>q.cl)&&!Q.bonus);const dn=Q.list.filter(q=>q.cl).length;
+ const tabs=b.querySelector('.tabs');if(tabs&&!b.querySelector('.hz-strip'))tabs.insertAdjacentHTML('afterend',`<div class="hz-strip"><div class="hz-chip" id="hzW"><span class="i">${w.i}</span><span><b>${w.n}</b>${w.t}</span></div><div class="hz-chip ${ready?'ready':''}" id="hzT" style="flex:.7"><span class="i">📜</span><span><b>Errands ${dn}/3</b>${ready?'Reward ready!':'Daily tasks'}</span></div></div>`);
+ const hw=$('hzW');if(hw)hw.onclick=()=>toast(`${w.i} ${w.n} — ${w.t}`);const ht=$('hzT');if(ht)ht.onclick=()=>UI.hzTasks();
+ if(UI.leiTab==='rest'){const R=Rz();const v=R.vip;const sc=b.querySelector('.lz-scene.rest');if(v&&sc){const has=R.cnt.some(c=>c.d===v.d&&c.n>0);sc.insertAdjacentHTML('afterbegin',`<div class="hz-vip"><div class="pt" style="${hzPortrait(v.id)?`background-image:url(${hzPortrait(v.id)})`:''}">${hzPortrait(v.id)?'':esc(v.n[0])}</div><div class="t"><b>👑 ${esc(v.n)}</b><i>“${esc(v.line)}”</i><br><small>Leaves in ${fmtT(v.until-Date.now())}</small></div><div class="want">${lzIc(v.d)}<small>${esc(LZ_REC[v.d].n)}</small><button class="btn sm ${has?'':'ghost'}" id="hzServe" style="margin-top:4px">${has?'Serve':'Cook it'}</button></div></div>`);$('hzServe').onclick=()=>UI.hzServe()}
+  /* mastery stars on the counter */
+  b.querySelectorAll('.lzcnt>div').forEach((e,i)=>{const c=R.cnt[i];if(c&&mastStars(c.d))e.insertAdjacentHTML('beforeend',`<div style="color:#ffd75a;font-size:9px">${'★'.repeat(mastStars(c.d))}</div>`)})}
+ if(UI.leiTab==='barn'){const f=FARM();const life=f.life||{};const R=Rz();const items=Object.keys(LZ_CROP).concat(Object.keys(LZ_PROD));const st=n=>n>=200?3:n>=50?2:n>=10?1:0;
+  b.insertAdjacentHTML('beforeend',`<div class="lzsec">Collection <small>lifetime · ★ at 10 / 50 / 200 · dishes ★ at 3 / 10 / 25 (+10% price each)</small></div><div class="hz-book">${items.map(k=>{const n=life[k]||0;return `<div class="${n?'':'no'}"><span class="ic">${lzIc(k)}</span>${n}<div class="st">${'★'.repeat(st(n))}</div></div>`}).join('')}${Object.keys(LZ_REC).map(k=>{const n=(R.mast||{})[k]||0;return `<div class="${n?'':'no'}"><span class="ic">${lzIc(k)}</span>${n}<div class="st">${'★'.repeat(mastStars(k))}</div></div>`}).join('')}</div>`)}};
+/* recipe list shows mastery */
+const _rec35=UI.lzRecipe;UI.lzRecipe=function(i){_rec35.apply(UI,arguments);document.querySelectorAll('[data-rc]').forEach(b=>{const s=mastStars(b.dataset.rc);if(s){const sm=b.querySelector('span small');if(sm)sm.insertAdjacentHTML('beforeend',` · <span style="color:#ffd75a">${'★'.repeat(s)}</span>`)}})};
+/* home dot also lights up for errands and VIPs */
+const _la35=UI.leiAttention;UI.leiAttention=function(){let a=false;try{a=_la35()}catch(e){}try{const Q=hzQ();const R=Rz();hzVipTick();return a||Q.list.some(q=>q.got>=q.n&&!q.cl)||!!R.vip}catch(e){return a}};
+</script>
+<style>
+/* ===== v20.2 · fixes: VN name tag no longer clipped; long lines scroll inside the text, not the box ===== */
+#vnBox{max-height:none!important;overflow:visible!important}
+#vnText{max-height:calc(46vh - 56px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+/* how-to-play sheet */
+.hw{display:flex;flex-direction:column;gap:7px;max-height:62vh;overflow-y:auto;padding-right:2px}
+.hw details{border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.28)}
+.hw summary{list-style:none;cursor:pointer;padding:10px 12px;display:flex;align-items:center;gap:10px;font-family:"Cinzel",var(--fh);font-size:13.5px;color:var(--bone)}
+.hw summary::-webkit-details-marker{display:none}
+.hw summary .i{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(201,164,106,.14);border:1px solid var(--goldd);font-size:15px;flex:none}
+.hw summary::after{content:"›";margin-left:auto;color:#a99;transition:transform .2s}
+.hw details[open] summary::after{transform:rotate(90deg)}
+.hw .c{padding:0 12px 11px 50px;font-size:12px;line-height:1.55;color:#cbb}
+.hw .c b{color:var(--bone)}
+</style>
+<script>
+const HOWTO=[
+ ['⚔','The duel',`<b>Goal:</b> bring the enemy leader to 0 HP. <b>PP (◆)</b> +1 each turn, up to 10.<br><b>Play:</b> drag a card up onto the board (or tap → Play). <b>Attack:</b> drag a glowing follower onto a target. New followers wait a turn unless they have ⚡ Storm or » Rush.<br><b>Evolve (●):</b> +2/+2 and it may attack followers at once — 2 points from your 4th turn, once per turn.<br><b>Leader Skill:</b> the round button by your deck; costs PP, once per turn.<br>Hold a card for a close look. Swipe from the left edge to go back.`],
+ ['✦','Icons & keywords',`⚡ Storm · » Rush · ☠ Bane · ❤ Drain · ✝ Last Words · ⟳ start/end of turn · ✦ on spell · silver border = Ward · golden glow = Aegis · + = upgraded.<br><b>Amulets</b> count down, then trigger. <b>Souls (☠)</b> fill as cards hit the graveyard — Shade spends them.`],
+ ['⚜','Campaign & floors',`Seven floors, eight stages each, three stars per stage. Stages 4 and 8 are keyholders with a <b>boss rule</b>.<br><b>Each floor demands one class</b> — the allies you won on the floor before. Beat a floor's boss and its keyholders join you: their class is yours for the next ascent.<br>Lose a stage twice → a +5 HP Blessing.`],
+ ['🂠','Building a deck',`20 cards: one class + Neutral. Max 2 copies (Legendary 1).<br><b>Provisions:</b> every card costs Bronze 2 · Silver 3 · Gold 5 · Legendary 7 against your budget.<br><b>Three Leader Skills</b> per class — the second and third unlock at 2♥ with that floor's heroines. Weaker skills give a bigger budget.`],
+ ['🛡','Before the Duel',`Tapping a stage opens the war table: the enemy's style, boss rule and tip, your required deck, Leader Skill and Keepsakes.<br>Tap <b>✨ Counsel</b> for a loadout tuned to that exact fight — every pick comes with its reason.`],
+ ['◈','Keepsakes, Dust & the Night Market',`Keepsakes are passive treasures — 3 slots, more after Floors 3 and 6. Earn them from bosses and star chests, or buy them in the <b>Night Market</b>. Spend Dust (◇) to upgrade cards: followers +1/+1, spells stronger, amulets faster.`],
+ ['📖','Chronicle',`Every first win unlocks a story scene. <b>Chronicle › Story</b> reads everything you've unlocked in order, like a light novel — Continue picks up where you stopped. Other tabs gather each character's scenes, cards and memories.<br>Each win against a heroine: +1 ♥ and a private memory.`],
+ ['⚖','The Collector\'s Ledger & Guest Wing',`Valdris bought debts, then people. Pay a debt in the <b>Ledger</b> and that person walks free — owing you nothing. Her story continues after each win you score anywhere; finish it and she joins your cards.<br>The <b>Guest Wing</b> invites side guests for their own scenes.`],
+ ['🌾','Hearth & Harvest',`A cozy side game for extra gold: grow crops, raise animals, fill orders, cook in the Kitchen. Weather changes daily, three Errands refresh at midnight, VIP guests drop by for a big tip. Gold from here is capped per day.`],
+ ['♜','The Hollow Spire',`A hundred tolls, each with a random hand, Leader Skill and Keepsakes. Win to <b>bind</b> Keepsakes, gain <b>Resonance</b> with a class, or claim gifts; every 5th toll the Belfry offers a blessing, every 10th a keyholder guards a bell-chest. The Hollowing deepens as you climb. Three embers — lose them all and the ascent ends. Conquer the Spire to raise its Ascension.`],
+ ['🖼','Image Studio',`Every picture in the game is an optional slot. Tap <b>Prompt</b> for a copy-ready prompt, <b>Upload</b> to add your image. The tracker shows what's done; <b>▼ Next missing</b> jumps to the next empty slot. Story sprites have their plain background removed automatically.`]];
+UI.guide=function(){sfx('page');UI.modal(`<h3>How to Play</h3><div class="hw">${HOWTO.map(([i,t,c],k)=>`<details ${k===0?'open':''}><summary><span class="i">${i}</span>${t}</summary><div class="c">${c}</div></details>`).join('')}</div><div class="mrow"><button class="btn" onclick="UI.closeModal()">Got it</button></div>`)};
+</script>
+<script>
+/* ===== v21 · Floor 8 — The Frozen Vault: Talia, Valdris, and the dawn ===== */
+/* --- boss rules with their own names, reusing proven mechanics --- */
+const BOSS_ALIAS={talia:'kaede',valdris:'aqualis'};
+BOSSR.talia='Arena Blood: the frost mark drives her — her followers have +1 attack.';
+BOSSR.valdris='Stolen Hours: he starts with +2 max PP — hours bought from four thousand debts.';
+if(typeof BOSS_TIP!=='undefined'){BOSS_TIP.talia='She hits hard but she is not your enemy — trade with tough followers and keep your leader healthy.';BOSS_TIP.valdris='He reaches big plays two turns early. Save removal for his largest followers and finish fast.'}
+/* --- story-reward cards --- */
+F('ne27','ne','L',6,6,5,'Talia, Unbound','rush',{fan:[{o:'buff',a:1,h:1,t:'otherA'}]},'gladiator woman, muscular, tan skin, short white hair, net and trident, shattered frost sigil glowing faintly on her neck, triumphant roar, arena sand flying',{rescue:'talia'});
+A('ne28','ne','L',4,'The Last Ledger',3,{lw:[{o:'dmg',n:3,t:'allEnemy'},{o:'draw',n:1}]},'an old leather ledger book bursting open, thousands of frost coins melting into golden light, pages flying, dawn light',{rescue:'valdris'});
+try{if(SAVE&&SAVE.coll)['ne27','ne28'].forEach(id=>{if(SAVE.coll[id]==null)SAVE.coll[id]=0})}catch(e){}
+/* --- the floor --- */
+CHAP.push({cls:'sh',n:'The Frozen Vault',a:null,b:null,f8:1});
+FLOOR_REQ[7]={c:'sh',w:'Noctis and Morrigan walk you down into the dark the Collector calls home.'};
+const F8={
+ 1:{e:'ne02',cls:'bl',n:'Frost-marked Mercenary'},2:{e:'ne05',cls:'ru',n:'Frost-marked Hunter'},3:{e:'ne07',cls:'dr',n:'Frost-marked Assassin'},
+ 4:{mid:1,e:'ne06',cls:'sw',n:'Talia, Frost-Bound',t:'Gladiator · bound by the Collector\'s mark',boss:'talia'},
+ 5:{e:'ne11',cls:'ha',n:'Frost-marked Witch'},6:{e:'ne08',cls:'fo',n:'Frost-marked Warden'},7:{e:'ne12',cls:'sw',n:'Frost-marked Rider'},
+ 8:{boss:'valdris',cls:'sh',n:'Valdris',t:'The Collector · former night manager of the Meridian'}};
+const _mk37=mkStage;mkStage=function(ci,n,idx){if(!CHAP[ci]||!CHAP[ci].f8)return _mk37(ci,n,idx);
+ const D=F8[n];const key=`c${ci}n${n}`;const r=seeded(ci*131+n*7+3);const kind=n===4?'mid':n===8?'boss':'norm';
+ const st={key,idx,kind,ch:ci,node:n,cls:D.cls,ai:3,mods:[]};
+ if(kind==='boss'){st.boss='valdris';st.ehp=24;st.enemy={n:D.n,t:D.t,art:IMGS.P_valdris||'',taunt:[(STORY[key]&&STORY[key].pre)||'You came all this way to lose your name.','Every debt is paid. Eventually.','…Grandmother would have liked you.']};st.edeck=aiDeckFor('sh','L')}
+ else{st.ecard=D.e;st.enemy=enemyFromCard(D.e,D.cls,key);st.enemy.n=D.n;if(D.t)st.enemy.t=D.t;st.ehp=kind==='mid'?22:10+ci+Math.ceil(n*.8);if(kind==='mid')st.boss='talia';
+  const mods=Object.keys(MODS);if(kind==='norm'&&r()<.5)st.mods=[mods[Math.floor(r()*mods.length)]];st.edeck=aiDeckFor(D.cls,'L')}
+ st.name=`${CHAP[ci].n} · ${kind==='norm'?'Stage '+n:D.n}`;
+ const g3=[{t:'turn',n:kind==='boss'?11:9},{t:'evo',n:2},{t:'play',n:11},{t:'turn',n:10}][Math.floor(r()*4)];st.goals=[{t:'win'},{t:'hp',n:kind==='norm'?10:8},g3];return st};
+const _ra37=refreshArt;refreshArt=function(st){if(st&&st.boss==='valdris'){st.enemy.art=IMGS.P_valdris||'';return st}return _ra37(st)};
+/* --- rewards: Talia's card after the mid-boss, the Last Ledger after Valdris --- */
+const _res37=UI.result;UI.result=function(win){const st=G.stage;const first=st&&!starsOf(st.key);_res37.apply(UI,arguments);if(!win||!st||!first)return;
+ const give=(id,txt)=>{if((SAVE.coll[id]||0)<1){SAVE.coll[id]=1;SAVE.rcard=SAVE.rcard||{};SAVE.rcard[id]=1;persist();const rw=document.querySelector('#rbody .rreward');if(rw)rw.insertAdjacentHTML('beforeend',` · <span style="color:#ffd98a">${txt}</span>`)}};
+ if(st.key==='c7n4')give('ne27','Legendary card: Talia, Unbound');if(st.key==='c7n8')give('ne28','Legendary card: The Last Ledger')};
+/* --- the story --- */
+const S8=(o)=>o;
+STORY.c7n2={w:'noctis',pre:'Stay close. Down here even shadows get lost.',t:'The Watch Below',s:'frozen vault corridor at night, sitting together on a stone step, sharing a dark cloak, frost on the walls, single lantern, sleepy smile, head resting on viewer\'s shoulder',
+ L:['n|The stair below the Moonless Cellar was not on any floor plan. It went down for a long time, and the cold came up to meet us.',
+  'noctis|I used to sleep through every bell in this hotel. Down here I can\'t close my eyes. Something is counting.',
+  'p|Counting what?',
+  'noctis|Names. Four thousand and nine of them. (she pulls her cloak around both of us) Your heartbeat is louder. Good. Let it drown him out.',
+  'n|We stopped on a landing where the frost had not reached. She was asleep within a minute, and the counting went quiet for as long as she was.',
+  'noctis|…Wake me if the world ends. Otherwise don\'t.'],
+ m:['Your shoulder is warm. I\'m keeping it.','Shh. Listen — he stopped counting.','I don\'t dream much. I might tonight.','One cloak. Two people. Fair trade.','You smell like the Hearth. Like home.','Stay. The frost can wait outside.','If I snore, it is a lie and you will forget it.'],
+ a:['noctis|(yawning, hair everywhere) That was the first time I slept below the clock.','p|How do you feel?','noctis|Rested. Dangerous. Let\'s go ruin someone\'s ledger.'],
+ mi:'stone landing at dawn light filtering down a stairwell, yawning, stretching under a dark cloak, messy dark hair, scythe leaning on the wall'};
+STORY.c7n4={w:'ne06',pre:'Don\'t make me do this, boss. It\'s not me holding the trident.',t:'Unbound',s:'vault infirmary at night, sitting on a cot, shattered frost sigil faintly glowing on her neck, bandaged hands, relieved tearful smile, warm candlelight, looking at viewer',
+ L:['n|Talia fought like a storm with no eye. Every swing was hers; every reason behind it was his. The frost mark on her neck burned blue the whole time.',
+  'ne06|(gasping, on her knees) He moved my father\'s debt onto me. Said a daughter is worth more interest.',
+  'l|A mark is a contract. Contracts can be outbid. Hold her hand — the Hearth will do the rest.',
+  'n|I held it. The frost fought the warmth for a long breath — and then it cracked, like ice on a spring river, and fell from her skin in glittering pieces.',
+  'ne06|…It\'s quiet. Gods, it\'s quiet in my head.',
+  'ne06|Boss. Stay a while? I don\'t want to be alone the first night I belong to myself.'],
+ m:['No mark. Touch it — just skin now.','Don\'t look at my hands, look at me.','I fought forty bouts for coin. This one I fought for me.','You\'re warm. Warmer than the arena ever was.','Tonight I\'m not a gladiator. Just Talia.','Say my name. I want to hear it without the frost.','Stay till morning. Please.'],
+ a:['ne06|(stretching, no mark on her neck) I woke up and remembered everything. Every name. Mine first.','p|Your father?','ne06|Upstairs. Waiting for me. (her voice cracks) He said my name this morning, boss.'],
+ mi:'vault infirmary at morning, sitting up on a cot, stretching, bare neck with a faint healed scar, bright tearful grin, morning light'};
+STORY.c7n6={w:'morrigan',pre:'The dead down here are not mine. That makes them dangerous.',t:'The Lantern of Names',s:'crypt chapel deep underground at night, hundreds of small lanterns with names floating in the air, kneeling together, black lace gown, gentle sad smile, warm lantern glow on her face',
+ L:['n|Morrigan found the hall of lanterns: four thousand little flames, each one a name the Collector had taken and couldn\'t quite put out.',
+  'morrigan|He kept them. Of course he kept them. A collector never throws anything away.',
+  'p|Can we give them back?',
+  'morrigan|Not all at once. One at a time, by hand. Like lighting candles at a vigil. (she takes my hand and lifts it to the first lantern) Breathe on it. Gently.',
+  'n|The flame brightened and floated up through the ceiling, home. Then another. Then a hundred. We stopped counting somewhere after midnight.',
+  'morrigan|My whole life I\'ve been the one who keeps the dead company. It\'s strange… keeping the living.'],
+ m:['One more lantern. Then one more.','Your breath is warmer than any spell.','I always thought love would smell like grave-earth. It smells like you.','Don\'t let go yet. I\'m still counting.','The dead are quiet tonight. They\'re happy for me.','Black lace and lantern light. I dressed up, you know.','Keep me company until the last flame goes home.'],
+ a:['morrigan|(sitting among a few dark lanterns, smiling) Three thousand, nine hundred and ninety-one. The rest are his.','p|His?','morrigan|The ones he\'s holding in his own chest. We\'ll have to take those from him ourselves.'],
+ mi:'crypt chapel at morning, sitting among a few remaining unlit lanterns, black lace gown, soft smile, dawn light through a high grate'};
+STORY.c7n7={w:'ne26',pre:'You\'ll want to be rested for him. Come here.',t:'The Last Ember',s:'small concierge office behind the front desk at night, hotel key cabinet glowing, sitting on the desk, white gloves removed, loosened black ribbon, warm fond smile, single desk lamp',
+ L:['n|Before the last door, Clementine took me back up to the front desk — the oldest room in the Meridian, all brass keys and the smell of ink.',
+  'l|I owe you a truth. I was not hired. Your grandmother lit me. I am the last ember she kept back from the fire, folded into a woman so someone would mind the desk.',
+  'p|…Then what happens to you when the clock starts again?',
+  'l|I don\'t know. That is rather the point of living, isn\'t it? Not knowing. (she pulls off her white gloves, one finger at a time) I would like to spend one night not minding the desk.',
+  'n|She turned the little brass sign on the counter to CLOSED. I had never seen her hands without gloves. They were warm.',
+  'l|Don\'t look so solemn, Proprietor. Your grandmother would laugh at us both.'],
+ m:['Gloves off. Concierge off. Just Clementine.','Every key in this hotel — and you\'re the one who opened me.','The desk is closed. Ring the bell if you dare.','I\'ve watched you grow up through four floors of doors.','You\'re warm. She was warm too. You have her hands.','Don\'t thank me. Stay.','If the fire takes me tomorrow — it was worth it tonight.'],
+ a:['l|(fixing her ribbon in the mirror, almost shy) The sign says OPEN again. I didn\'t change it. You must have.','p|I didn\'t.','l|…Then the hotel did. (a small smile) Come. He\'s waiting, and so is the morning.'],
+ mi:'concierge office at morning, tying a black ribbon in her silver bob in a small mirror, white gloves on the desk, shy smile, golden morning light'};
+/* scenes without memory images (non-enumerable so the Studio doesn't make slots for them) */
+const ND=(k,o)=>Object.defineProperty(STORY,k,{value:Object.assign({m:[],a:[],pre:'',noMem:1},o),enumerable:false,configurable:true,writable:true});
+ND('c7n1',{w:'clem',pre:'Turn back. The Collector doesn\'t want visitors.',t:'The Stair Below',L:[
+ 'n|When Noctis fell, the Moonless Cellar\'s last door swung open on its own. Behind it, a staircase made of frost went down into a dark that had never heard of morning.',
+ 'l|The Collector\'s vault. He built it under the hotel the night your grandmother died. Everything he took is down there — and so is he.',
+ 'p|Then that\'s where we\'re going.',
+ 'n|The mercenary who blocked the first landing had a frost sigil on her neck and nothing in her eyes. When she fell, she whispered a word I didn\'t understand, and then — very clearly — her own name.',
+ 'l|Every one you beat, the mark loosens. Keep going. Every step down is a name brought back up.']});
+ND('c7n3',{w:'clem',pre:'He pays well. He takes better.',t:'Four Thousand Names',L:[
+ 'n|The vault opened into a hall of shelves, and on the shelves were jars, and in the jars were frost coins — thousands, each stamped with a face.',
+ 'l|Receipts. He kept a coin for every soul he bought. He couldn\'t bear to spend them.',
+ 'p|Why buy them at all?',
+ 'l|Because the night your grandmother burned herself out keeping everyone warm, he decided no one would ever have to choose again. If he owned them, he could keep them safe. Frozen. Forever.',
+ 'n|It was the most loving thing I had ever heard said about a monster. That made it worse.']});
+ND('c7n5',{w:'ne06',pre:'',t:'Her Father',L:[
+ 'n|Talia led us through the vault like she had been born in it. In a side chamber, an old man sat polishing a gladiator\'s helmet that wasn\'t there.',
+ 'ne06|Papa. It\'s me.',
+ 'n|He looked up. The frost on his neck was already cracking. For a long moment there was nothing in his face — and then there was everything.',
+ 'ne06|(laughing and crying at once) He said it. Boss, he said my name.',
+ 'l|One more coin melted. Only four thousand and seven to go.']});
+ND('c7n8',{w:'clem',pre:'You could have had the night forever. Why do you all want the morning?',t:'Dawn',L:[
+ 'n|Valdris fell to one knee, and his white mask cracked down the middle. Under it was a tired, ordinary face — the night manager in your grandmother\'s old photographs, older, unforgiven by himself.',
+ 'valdris|She burned herself to ash for every one of them. I only wanted no one to burn again.',
+ 'p|You didn\'t save them. You froze them.',
+ 'valdris|…Yes. I see it now. Through your fire, I see everything. (he opens his hand; the last frost coin in it is his own) Let me see it, then. The morning. Just once.',
+ 'n|Every frost mark in the Meridian broke at once — a sound like a thousand bells. Far above us, the great clock gave a single, rusty tick.',
+ 'n|We carried him up the stairs. He saw the sunrise from the lobby doors. When the light reached him he smiled, and was frost, and was gone, and the frost melted on the marble like dew.',
+ 'l|The clock is running, Proprietor. The fog has nothing left to eat. (her voice catches) …And I am still here.',
+ 'n|The doors of the Velvet Meridian opened onto the morning — and onto other worlds, as they always had. Somewhere out there, other fires were going out. But that was a story for another night.']});
+/* E_ illustrations for the new floor */
+if(typeof SCENE_EV!=='undefined'){
+ SCENE_EV.push({id:'c7_crack',key:'c7n4',at:'like ice on a spring river',t:'The Mark Breaks',chr:'ne06',p:'close-up, upper body, frost sigil on her neck shattering into glittering ice shards, warm golden light from a hand holding hers, tearful relief, dark vault background, light novel illustration'});
+ SCENE_EV.push({id:'c7_lanterns',key:'c7n6',at:'We stopped counting somewhere after midnight',t:'Four Thousand Flames',chr:'morrigan',p:'wide shot, crypt chapel, hundreds of small glowing lanterns rising toward a vaulted ceiling, a woman in black lace kneeling and watching them rise, awe, warm and cold light, detailed background, light novel illustration'});
+ try{SCENE_EV.forEach(e=>{if(typeof EV_BY!=='undefined')EV_BY[e.id]=e})}catch(e){}}
+/* Valdris speaks: make sure his name renders */
 </script>
 
 </body>
