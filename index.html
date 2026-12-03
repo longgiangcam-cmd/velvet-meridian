@@ -2644,6 +2644,42 @@ const _ppt14=promptPackText;promptPackText=function(){let t=_ppt14();t=t.replace
  return t.replace('Rating tags are up to you.','Rating tags are up to you. Slots marked "<<< 18+ >>>" (story memories S_ and heroine CGs CG_) are the intimate scenes — add your 18+ tags there; every other slot is meant to stay SFW.')};
 const _rs14=UI.renderStudio;UI.renderStudio=function(){_rs14.apply(this,arguments);document.querySelectorAll('#stuList .slot').forEach(r=>{const sm=r.querySelector('.sn small');const b=r.querySelector('.sn b');if(sm&&/^(S_|CG_)/.test(sm.textContent.trim())&&!r.querySelector('.r18b'))sm.insertAdjacentHTML('beforeend','<span class="r18b">18+</span>')})};
 </script>
+<style>
+.stugrp{margin:14px 0 6px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(255,200,140,.12),transparent);font-family:"Cinzel",var(--fh);font-size:14px;letter-spacing:1px;color:var(--gold,#e8c48a)}
+.stugrp small{display:block;font-family:var(--fb,inherit);font-size:11px;letter-spacing:0;color:var(--dim);margin-top:2px}
+.stucg{margin:4px 0 10px 14px;padding-left:10px;border-left:2px solid rgba(255,90,120,.45)}
+.stucg .sec{font-size:12px;margin:6px 0}
+</style>
+<script>
+/* ===== Image Studio order: game assets first, then the story in storyline order ===== */
+UI.stuTab='ui';
+const STU_TABS=[['ui','1 · UI (ChatGPT)'],['bg','2 · Backgrounds'],['card','3 · Cards'],['chars','4 · Characters'],['story','5 · Story'],['io','Import / Export']];
+const floorOrder=()=>[{name:'Lobby',sub:'Tutorial · T0–T3',keys:Object.keys(STORY).filter(k=>k[0]==='T')}].concat(CHAP.map((c,i)=>({name:`Floor ${i+1} · ${c.n}`,sub:CLS[c.cls]?CLS[c.cls].n:'',cls:c.cls,keys:Object.keys(STORY).filter(k=>k.startsWith('c'+i+'n'))})));
+const heroOrder=()=>{const seen=[];floorOrder().forEach(g=>g.keys.forEach(k=>{const w=STORY[k].w;if(HER.find(h=>h.id===w)&&!seen.includes(w))seen.push(w)}));HER.forEach(h=>{if(!seen.includes(h.id))seen.push(h.id)});return seen.map(id=>HER.find(h=>h.id===id))};
+function stuGroup(L,title,sub){L.insertAdjacentHTML('beforeend',`<div class="stugrp">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>`)}
+function stuBadges(){document.querySelectorAll('#stuList .slot').forEach(r=>{const sm=r.querySelector('.sn small');if(sm&&/^(S_|CG_)/.test(sm.textContent.trim())&&!sm.querySelector('.r18b'))sm.insertAdjacentHTML('beforeend','<span class="r18b">18+</span>')})}
+const _rs15=UI.renderStudio;UI.renderStudio=function(){const t=UI.stuTab;const own=['chars','story','bg','card'].includes(t);
+ UI.stuTab=own?'card':t;_rs15.apply(this,arguments);UI.stuTab=t;
+ const tabs=document.querySelector('#stuBody .tabs');if(tabs)tabs.innerHTML=STU_TABS.map(([k,v])=>`<button class="tab ${k===t?'on':''}" data-k="${k}">${v}</button>`).join('');
+ tabs&&tabs.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{UI.stuTab=b.dataset.k;UI.renderStudio()});
+ const L=$('stuList');if(!own){stuBadges();return}L.innerHTML='';
+ if(t==='bg'){stuGroup(L,'Lobby','Tutorial stages & story scenes in the lobby');L.appendChild(UI.slotRow('BG_lobby'));
+  floorOrder().slice(1).forEach(g=>{if(g.cls&&g.cls!=='ne'){stuGroup(L,g.name,g.sub);L.appendChild(UI.slotRow('BG_'+g.cls))}})}
+ else if(t==='card'){const order=[...new Set(CHAP.map(c=>c.cls).concat(Object.keys(CLS)))];order.forEach(k=>{const ids=Object.keys(CARDS).filter(id=>CARDS[id].cls===k);if(!ids.length)return;const fl=CHAP.findIndex(c=>c.cls===k);stuGroup(L,CLS[k].n,fl>=0?`Floor ${fl+1} · ${CHAP[fl].n}`:'Neutral / any class');ids.forEach(id=>L.appendChild(UI.slotRow('C_'+id)))})}
+ else if(t==='chars'){stuGroup(L,'Clementine','Your butler — story narrator');L.appendChild(UI.slotRow('L_clem'));
+  heroOrder().forEach(h=>{stuGroup(L,h.n,h.t);L.appendChild(UI.slotRow('L_'+h.id));L.appendChild(UI.slotRow('X_'+h.id))})}
+ else if(t==='story'){L.insertAdjacentHTML('beforeend',`<p class="note">In storyline order. Each scene: 6 memory images (one prompt, several seeds) + 1 Morning After image. A heroine's 5 private CGs are listed right after the stage where you meet her.</p>`);
+  floorOrder().forEach(g=>{stuGroup(L,g.name,g.sub);g.keys.forEach(k=>{L.appendChild(UI.memRow(k));const h=HER.find(x=>x.id===STORY[k].w);
+   if(h){const box=document.createElement('div');box.className='stucg';box.innerHTML=`<div class="sec" style="color:${CLS[h.cls].c}">♥ ${esc(h.n)} — private CGs (unlock with wins against her)</div>`;for(let i=1;i<=5;i++)box.appendChild(UI.slotRow(`CG_${h.id}_${i}`));L.appendChild(box)}})})}
+ stuBadges()};
+/* prompt file in the same order: assets first, then storyline */
+const _as15=allSlots;allSlots=function(){const all=_as15();const set=new Set(all);const out=[];const push=s=>{if(set.has(s)&&!out.includes(s))out.push(s)};
+ all.filter(s=>/^ui_|^fx_/.test(s)).forEach(push);push('BG_lobby');floorOrder().slice(1).forEach(g=>push('BG_'+g.cls));all.filter(s=>s.startsWith('BG_')).forEach(push);
+ [...new Set(CHAP.map(c=>c.cls).concat(Object.keys(CLS)))].forEach(k=>Object.keys(CARDS).filter(id=>CARDS[id].cls===k).forEach(id=>push('C_'+id)));all.filter(s=>s.startsWith('C_')).forEach(push);push('L_clem');heroOrder().forEach(h=>{push('L_'+h.id);push('X_'+h.id)});
+ floorOrder().forEach(g=>g.keys.forEach(k=>{for(let i=1;i<=MEMN;i++)push(`S_${k}_${i}`);push('M_'+k);const h=HER.find(x=>x.id===STORY[k].w);if(h)for(let i=1;i<=5;i++)push(`CG_${h.id}_${i}`)}));
+ all.forEach(push);return out};
+const _ppt15=promptPackText;promptPackText=function(){let t=_ppt15();const i=t.indexOf('\n############################################################\nPART C');if(i>0)t=t.slice(0,i)+'\n';const H='############################################################\n';const a=t.indexOf(H+'PART A'),b=t.indexOf(H+'PART B');if(a>0&&b>a)t=t.slice(0,a)+t.slice(b)+'\n'+t.slice(a,b);return t};
+</script>
 
 </body>
 </html>
