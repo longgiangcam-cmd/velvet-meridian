@@ -2909,11 +2909,11 @@ const MOD_NEG='modern clothes, police uniform, business suit, necktie, jeans, sn
 function medievalize(t){let s=t;for(const [a,b] of MEDIEVAL){s=s.split(a).join(b)}return s}
 /* ---------- card art: portrait framing, no "card art" border ---------- */
 function cardPortrait(pos,human){let s=pos.replace(/,\s*epic fantasy card art/g,'').replace(/,\s*fantasy card art/g,'').replace(/,\s*full body, dynamic angle/g,'').replace(/,\s*full body/g,'').replace(/,\s*cowboy shot/g,'');
- if(human)s=s.replace(/(adult, )/,'$1portrait, upper body, close-up, face focus, ').replace(/,\s*(upper body|close-up, upper body)(?=,)/g,'')+', weapon clearly visible near her face, glowing power aura, dynamic composition';
+ if(human)s=s.replace(/(adult, )/,'$1cowboy shot, looking at viewer, ').replace(/,\s*(upper body|close-up, upper body|close-up|portrait|face focus|from side, looking back at viewer)(?=,|$)/g,'')+', armor and outfit clearly visible, holding her weapon, weapon fully in frame, visible power aura, slightly from below, dynamic composition';
  else s+=', centered composition, detailed illustration';
  return s}
 const _pf19=promptFor;promptFor=function(s){const p=_pf19(s);if(!p||p.tool==='gpt'||!p.pos)return p;
- if(s.startsWith('C_')){const human=/1girl/.test(p.pos);p.pos=cardPortrait(p.pos,human);p.neg=(p.neg||'')+', border, frame, card frame, text, watermark';p.use='Card art. Shown small inside the card window, so it is a PORTRAIT: face large and clear, weapon / power visible. 832×1216.'}
+ if(s.startsWith('C_')){const human=/1girl/.test(p.pos);p.pos=cardPortrait(p.pos,human);p.neg=(p.neg||'')+', border, frame, card frame, text, watermark';p.use='Card art. Shown small inside the card window, so it is a HALF-BODY (cowboy) shot: face clear, outfit, weapon and power all visible. 832×1216.'}
  p.pos=medievalize(p.pos);if(/1girl/.test(p.pos))p.neg=(p.neg||'')+', '+MOD_NEG;
  // tidy duplicates again after replacements
  const out=[],seen=new Set();let d=0,cur='';for(const ch of p.pos){if(ch==='(')d++;if(ch===')')d--;if(ch===','&&d===0){out.push(cur);cur=''}else cur+=ch}out.push(cur);
