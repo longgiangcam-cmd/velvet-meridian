@@ -2838,6 +2838,35 @@ const _rs17=UI.renderStudio;UI.renderStudio=function(){_rs17.apply(this,argument
  [-1,0,1,2,3,4,5,6].forEach(fl=>{const list=GUESTS.filter(g=>g.fl===fl);if(!list.length)return;L.insertAdjacentHTML('beforeend',`<div class="sec">${gFloorName(fl)}</div>`);list.forEach(g=>L.appendChild(UI.memRow(gKey(g))))});
  typeof stuBadges==='function'&&stuBadges()};
 </script>
+<script>
+/* ===== v11.2: standalone battle-effect prompts (no hotel style / burgundy palette) + heal & shield sprites hooked up ===== */
+const FX_COMMON=`Anime gacha-game VFX: clean cel-shaded energy shapes with crisp edges and soft bloom, bright and readable when shown small (about 120–250 px) and flashed for half a second.
+NOT allowed: no frames, no borders, no art-deco shapes, no ornaments, no jewels set in metal, no burgundy or dark red fills, no objects, no characters, no hands, no weapons, no ground, no text.
+Output: 1024×1024 PNG with a fully TRANSPARENT background (no black or white background). The effect is centered and fills about 85% of the square.`;
+const FX_PROMPT={
+ slash:{d:'a single sweeping CRESCENT sword-slash arc, thick in the middle and tapering to sharp points at both ends, white-hot core with warm gold edges, a few trailing speed streaks and small sparkles along the arc',c:'white, warm gold, pale yellow',w:'Every follower attack (bigger for Blade / Neutral).'},
+ impact:{d:'a HIT IMPACT burst seen head-on: a blinding white-hot core, sharp radiating light spikes, a thin shockwave ring and a few tiny four-pointed sparkles and flying sparks',c:'white, warm gold, pale yellow',w:'Blade / Neutral hits — the flash at the point of contact.'},
+ fire:{d:'a bursting FIREBALL explosion: a bright yellow-white center, curling flame tongues bursting outward, a few embers and a faint smoke wisp at the edges',c:'yellow-white, orange, red-orange',w:'Dragon-class hits.'},
+ ice:{d:'an exploding cluster of sharp ICE CRYSTAL shards bursting outward from a bright center, frosty mist puffs and small snowflake sparkles',c:'white, icy cyan, pale blue',w:'Rune-class hits.'},
+ dark:{d:'a swirling burst of SHADOW energy: violet-black wisps spiralling out from a glowing purple core, ghostly trailing tendrils and a few dim purple sparks',c:'violet, deep purple, magenta glow (keep the core bright so it reads on a dark board)',w:'Shade-class hits.'},
+ holy:{d:'a radiant HOLY LIGHT burst: a cross-shaped flare with long vertical and horizontal rays, a soft halo ring and a few drifting white feathers',c:'warm white, soft gold, pale cream',w:'Haven-class hits.'},
+ blood:{d:'a dramatic crescent SPLASH of crimson magic energy with flying droplets, glossy highlights and a bright pink-red glow at the core (stylised, magical, not gory)',c:'bright crimson, scarlet, hot pink highlights',w:'Blood-class hits.'},
+ leaf:{d:'a whirling burst of glowing LEAVES and flower petals spiralling outward from a bright center, with small light motes',c:'emerald green, spring green, a touch of pale yellow',w:'Grove-class hits.'},
+ heal:{d:'a soft rising SPIRAL of healing light: gentle upward ribbons of light, small plus-shaped sparkles and floating light motes, calm and soothing, not explosive',c:'mint green, soft green-gold, white',w:'When your leader or a follower is healed.'},
+ shield:{d:'a HEXAGONAL BARRIER flash: a dome made of glowing hexagon cells seen from the front, bright rim light, a ripple where it is struck, a few sparks',c:'pale gold, white, light cyan rim',w:'When a follower gains Aegis or Ward, and when Aegis blocks damage.'},
+ magic:{d:'an ornate glowing MAGIC CIRCLE seen from the front: concentric rings, runic glyph marks (abstract symbols, not real letters), star polygon in the middle, light rays',c:'azure blue, white, a little violet',w:'Big spells (4 PP or more) — shown large in the middle of the screen.'}};
+const _pf18=promptFor;promptFor=function(s){const m=s.match(/^fx_(.+)$/);if(m&&FX_PROMPT[m[1]]){const f=FX_PROMPT[m[1]];const p=_pf18(s);
+  p.pos=`Subject: one game battle-effect sprite — ${f.d}.\nColors: ${f.c} only.\n${FX_COMMON}`;p.use=f.w+' Optional — without it the game draws its own effect. Make it in a NEW ChatGPT chat with no image attached.';return p}
+ return _pf18(s)};
+/* heal sprite */
+const _heal18=heal;heal=function(p,n){_heal18(p,n);if(n>0){const c=rectC(elOf(p));if(c)fxImg('heal',c.x,c.y,c.w*2.4,{rot:0,ms:700})}};
+/* shield: blocking */
+const _dmg18=damage;damage=function(t,n,o){const blocked=t&&!t.isP&&t.kw&&t.kw.shield&&n>0;const c=blocked?rectC(elOf(t)):null;const r=_dmg18(t,n,o);if(blocked&&c)fxImg('shield',c.x,c.y,c.w*2.2,{rot:0,ms:520});return r};
+/* shield: gaining Shield / Ward from an effect */
+const _ro18=runOp;runOp=async function(o,ctx){let ts=[];if(o&&o.o==='kw'&&(o.k==='shield'||o.k==='ward')){try{ts=resolveT(o.t,ctx)}catch(e){}}const r=await _ro18(o,ctx);ts.forEach(t=>{const c=rectC(elOf(t));if(c)fxImg('shield',c.x,c.y,c.w*2,{rot:0,ms:560})});return r};
+/* shield: entering the board with Shield / Ward */
+const _land18=landFx;landFx=function(u){_land18(u);if(u&&u.kw&&(u.kw.shield||u.kw.ward)){const c=rectC(elOf(u));if(c)setTimeout(()=>fxImg('shield',c.x,c.y,c.w*2,{rot:0,ms:560}),180/SPD)}};
+</script>
 
 </body>
 </html>
