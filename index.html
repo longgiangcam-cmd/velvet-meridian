@@ -1799,7 +1799,7 @@ function autoBuild(cls,own,must,size){size=size||DECK;const deck=(must||[]).slic
  const rest=pool.slice().sort((a,b)=>score(b)-score(a));
  for(let g=0;g<50&&deck.length<size;g++){let add=false;for(const id of rest){if(deck.length>=size)break;if((cnt[id]||0)<lim(id)){deck.push(id);cnt[id]=(cnt[id]||0)+1;add=true}}if(!add)break}
  return deck}
-function aiDeckFor(cls,cap,hero){const R=cap==='S'?'BS':cap==='G'?'BSG':'BSGL';const own={};CL.forEach(id=>{const c=CARDS[id];if((c.cls===cls||c.cls==='ne')&&R.includes(c.r)&&!(c.r==='L'&&c.hero&&c.hero!==hero))own[id]=maxCopies(id)});
+function aiDeckFor(cls,cap,hero){const R=cap==='S'?'BS':cap==='G'?'BSG':'BSGL';const own={};CL.forEach(id=>{const c=CARDS[id];if((c.cls===cls||c.cls==='ne')&&R.includes(c.r)&&!c.rescue&&!(c.r==='L'&&c.hero&&c.hero!==hero))own[id]=maxCopies(id)});
  const lg=hero&&CL.find(id=>CARDS[id].hero===hero);return autoBuild(cls,own,lg?[lg]:[],DECK)}
 function enemyFromCard(id,cls,key){const c=CARDS[id];const T=TAUNT[cls]||TAUNT.sw;return {n:NM[id]||c.n,t:c.n+' · '+CLS[c.cls].n,art:cardArt(c),taunt:[(STORY[key]&&STORY[key].pre)||T[0],T[1],T[2]]}}
 function enemyFromHero(h,key){const T=TAUNT[h.cls];return {n:h.n,t:h.t,art:heroArt(h),taunt:[(STORY[key]&&STORY[key].pre)||T[0],T[1],T[2]],hero:h.id}}
@@ -1864,7 +1864,7 @@ const UI={queue:[],
   requestAnimationFrame(()=>{body.scrollTop=y(cur)-body.clientHeight*.62});UI.checkChest()},
  stageSheet(st){sfx('click');refreshArt(st);const sv=starsOf(st.key);const e=st.enemy;const fails=SAVE.fails[st.key]||0;
   const kindT=st.kind==='tut'?'Tutorial stage':st.kind==='mid'?'⚜ Mid-floor boss':st.kind==='boss'?'👑 Floor boss':'Stage';
-  const first=!sv;let rew=[];if(first){rew.push('📖 New story');if(st.kind==='tut')rew.push(st.tut===3?'Keepsake: Velvet Heart':'Gold');else{rew.push(`${st.kind==='norm'?40+st.ch*10:st.kind==='mid'?80+st.ch*15:120+st.ch*20} gold`);if(st.ecard)rew.push(`Recruit card ${CARDS[st.ecard].n}`);if(st.hero){rew.push('Legendary card '+e.n);rew.push('Keepsakes '+RELICS[RELIC_REWARD[st.hero]].n)}if(st.kind==='boss'&&st.ch<CHAP.length-1)rew.push('Unlock class '+CLS[CHAP[st.ch+1].cls].n)}}else rew.push('Gold (replay)');if(st.hero)rew.push('+1 ♥ '+e.n);
+  const first=!sv;let rew=[];if(first){rew.push('📖 New story');if(st.kind==='tut')rew.push(st.tut===3?'Keepsake: Velvet Heart':'Gold');else{rew.push(`${st.kind==='norm'?40+st.ch*10:st.kind==='mid'?80+st.ch*15:120+st.ch*20} gold`);if(st.ecard)rew.push(`Recruit card ${CARDS[st.ecard].n}`);if(st.hero){rew.push('Legendary card '+e.n);rew.push('Keepsakes '+RELICS[RELIC_REWARD[st.hero]].n)}if(st.kind==='boss'&&!SAVE.unl.includes(CHAP[st.ch].cls))rew.push('Unlock class '+CLS[CHAP[st.ch].cls].n)}}else rew.push('Gold (replay)');if(st.hero)rew.push('+1 ♥ '+e.n);
   UI.modal(`<div class="sheetH"><div class="pic" style="${e.art?`background-image:url(${e.art})`:''}">${e.art?'':esc(e.n[0])}</div><div><div class="dmeta">${kindT}</div><h3 style="margin:2px 0">${esc(e.n)}</h3><div class="dmeta">${esc(e.t)}<br>❤ ${st.ehp} HP · AI ${['','easy','normal','hard'][st.ai||3]} · Class <b style="color:${CLS[st.cls].c}">${CLS[st.cls].n}</b></div><div style="color:#ffd75a;font-size:20px;margin-top:4px">${'★'.repeat(sv)}<span style="color:#4a3e36">${'★'.repeat(3-sv)}</span></div></div></div>
    ${st.boss?`<div class="rule"><b>Boss rule</b> — ${BOSSR[st.boss]}</div>`:''}${(st.mods||[]).map(m=>`<div class="rule"><b>${MODS[m].n}</b>: ${MODS[m].t}</div>`).join('')}${fails>=2&&st.kind!=='tut'?'<div class="rule" style="border-color:#3a6a3a;background:rgba(60,140,60,.15)"><b style="color:#9dffb0">Blessing</b>: you get +5 HP in this battle.</div>':''}
    <div class="sec">Star goals</div>${st.goals.map((g,k)=>`<div class="goal"><b>${k<sv?'★':'☆'}</b>${GOALT[g.t](g)}</div>`).join('')}
@@ -1892,9 +1892,9 @@ const UI={queue:[],
    if(STORY[st.key]&&!SAVE.seen[st.key])UI.queue.unshift(()=>UI.vn(st.key,()=>UI.nextQ()));
    if(first&&st.ecard&&st.kind!=='tut'){const id=st.ecard;const was=SAVE.coll[id]||0;SAVE.coll[id]=Math.max(was,2);if(SAVE.coll[id]>was)lines.push('Recruited: '+(NM[id]||CARDS[id].n))}
    if(first&&st.hero){const lg=CL.find(id=>CARDS[id].hero===st.hero);if(lg){SAVE.coll[lg]=Math.max(1,SAVE.coll[lg]||0);lines.push('Legendary card: '+CARDS[lg].n)}const rr=RELIC_REWARD[st.hero];if(rr&&!SAVE.relics.includes(rr))UI.queue.push(()=>UI.grantRelic(rr,'Spoils: '+st.enemy.n))}
-   if(first&&st.kind==='boss'){const lg=CL.filter(id=>CARDS[id].cls===CHAP[st.ch].cls&&CARDS[id].r==='L');const next=CHAP[st.ch+1];const cls=next?next.cls:CHAP[st.ch].cls;if(!next)UI.queue.push(()=>{});
+   if(first&&st.kind==='boss'){const lg=CL.filter(id=>CARDS[id].cls===CHAP[st.ch].cls&&CARDS[id].r==='L');const next=CHAP[st.ch+1];const cls=CHAP[st.ch].cls;const had=SAVE.unl.includes(cls);const nreq=typeof NEXT_REQ==='function'?NEXT_REQ(st.ch):null;
     UI.queue.push(()=>{grantClass(cls);lg.forEach(id=>SAVE.coll[id]=Math.max(1,SAVE.coll[id]||0));persist();sfx('rare');FX.confetti(50);
-     UI.modal(`<h3>${next?'Unlock class '+CLS[cls].n+'!':'Journey complete!'}</h3><p>${next?`You receive the basic cards of the class <b style="color:${CLS[cls].c}">${CLS[cls].n}</b>, `:'You receive '}legendary cards ${lg.map(id=>'<b>'+CARDS[id].n+'</b>').join(', ')}.${next?`<br><br>Next floor: <b>${next.n}</b>.`:''}</p><div class="mrow"><button class="btn ghost" onclick="UI.closeModal();UI.deckCls='${cls}';UI.deck()">Build deck ${CLS[cls].n}</button><button class="btn" onclick="UI.closeModal()">Great!</button></div>`)})}
+     UI.modal(`<h3>${had?(next?'Floor cleared!':'Journey complete!'):'Unlock class '+CLS[cls].n+'!'}</h3><p>${had?'You receive ':`The keyholders of this wing join you — you receive the basic cards of <b style="color:${CLS[cls].c}">${CLS[cls].n}</b> and `}legendary cards ${lg.map(id=>'<b>'+CARDS[id].n+'</b>').join(', ')}.${next?`<br><br>Next floor: <b>${next.n}</b> — it requires your <b style="color:${CLS[nreq||cls].c}">${CLS[nreq||cls].n}</b> deck.`:''}</p><div class="mrow"><button class="btn ghost" onclick="UI.closeModal();UI.deckCls='${nreq||cls}';UI.deck()">Build deck ${CLS[nreq||cls].n}</button><button class="btn" onclick="UI.closeModal()">Great!</button></div>`)})}
   }else{SAVE.fails[st.key]=(SAVE.fails[st.key]||0)+1;lines.push(`+${gainGold(10)} gold`);if(SAVE.fails[st.key]===2&&st.kind!=='tut')lines.push('Next time you get a +5 HP Blessing here')}
   persist();$('rays').style.display=win?'block':'none';const h=st.hero&&HER.find(x=>x.id===st.hero);
   $('rbody').innerHTML=`<div class="rtitle ${win?'win':'lose'}">${win?'VICTORY':'DEFEAT'}</div>${win?`<div class="rstars">${[0,1,2].map(()=>'<span>★</span>').join('')}</div>`:''}
@@ -3193,27 +3193,27 @@ function leiGive(n){const L=leiS();const g=Math.min(capLeft(),Math.round(n));L.g
 /* freed rescues help out */
 const LZ_HELP=[['r01','Briar','animals produce 20% faster'],['r02','Rosalind','crops grow 15% faster'],['r03','Aveline','dishes sell for 15% more'],['r04','Sabine','Rush Hour +8 s'],['r05','Mirela','pests appear half as often'],['r06','Corinne','orders pay 20% more'],['r07','Elodie','20% more customers'],['r08','Yeva','the till keeps selling for 24 h offline']];
 const hlp=id=>freed(id);
-function F(){const f=SAVE.farm=SAVE.farm||{lv:1,xp:0,plots:[null,null,null,null,null,null],barn:{wheat:6,carrot:2},pen:[],ord:[],ordT:0,last:'wheat'};
+function FARM(){const f=SAVE.farm=SAVE.farm||{lv:1,xp:0,plots:[null,null,null,null,null,null],barn:{wheat:6,carrot:2},pen:[],ord:[],ordT:0,last:'wheat'};
  if(SAVE.garden&&!f.mig){f.mig=1;SAVE.garden.forEach((p,i)=>{if(p&&i<f.plots.length)f.plots[i]={s:'wheat',t:Date.now()}});delete SAVE.garden;delete SAVE.gLast}return f}
 function Rz(){return SAVE.rest=SAVE.rest||{lv:1,xp:0,st:[null,null],cnt:[],till:0,last:Date.now(),tab:2,sold:0}}
 const lvNeed=l=>Math.round(15*Math.pow(l,1.55));
 function gainXp(o,n,label){o.xp+=n;let up=0;while(o.xp>=lvNeed(o.lv)){o.xp-=lvNeed(o.lv);o.lv++;up=1}if(up){sfx('win');toast(`${label} level ${o.lv}!`);try{FX.confetti&&FX.confetti(24)}catch(e){}}}
 const lzIc=(k,big)=>{const im=IMGS['lz_'+k];const it=LZ_ALL[k]||LZ_REC[k]||LZ_ANI[k];return im?`<img src="${im}" alt="">`:(it?it.i:'?')};
 const fmtT=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return s>=3600?Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m':s>=60?Math.floor(s/60)+'m '+(s%60)+'s':s+'s'};
-const has=(need)=>{const b=F().barn;return Object.entries(need).every(([k,n])=>(b[k]||0)>=n)};
-const take=(need)=>{const b=F().barn;Object.entries(need).forEach(([k,n])=>{b[k]-=n;if(b[k]<=0)delete b[k]})};
-const addB=(k,n)=>{const b=F().barn;b[k]=(b[k]||0)+n};
+const has=(need)=>{const b=FARM().barn;return Object.entries(need).every(([k,n])=>(b[k]||0)>=n)};
+const take=(need)=>{const b=FARM().barn;Object.entries(need).forEach(([k,n])=>{b[k]-=n;if(b[k]<=0)delete b[k]})};
+const addB=(k,n)=>{const b=FARM().barn;b[k]=(b[k]||0)+n};
 function floatAt(el,txt){try{const r=el.getBoundingClientRect();const f=document.createElement('div');f.className='lzfloat';f.textContent=txt;f.style.left=(r.left+r.width/2-14)+'px';f.style.top=(r.top+4)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),900)}catch(e){}}
 /* ================= farm: crops ================= */
 const growMs=s=>LZ_CROP[s].t*60000*(hlp('r02')?.85:1);
 const plotLeft=p=>Math.max(0,p.t+growMs(p.s)-Date.now());
 const plotEv=p=>p.ev&&!p.ev.done&&Date.now()>=p.ev.at&&plotLeft(p)>0?p.ev.k:null; // pests only matter while growing
-const maxPlots=()=>Math.min(15,6+Math.floor((F().lv-1)/2)*1+Math.floor(F().lv/3)); // grows with farm level
+const maxPlots=()=>Math.min(15,6+Math.floor((FARM().lv-1)/2)*1+Math.floor(FARM().lv/3)); // grows with farm level
 const plotPrice=n=>Math.round(40*Math.pow(1.35,n-6));
-function plant(i,s){const f=F(),C=LZ_CROP[s];if(SAVE.gold<C.c){sfx('error');toast('Not enough gold for seeds');return false}SAVE.gold-=C.c;const now=Date.now();
+function plant(i,s){const f=FARM(),C=LZ_CROP[s];if(SAVE.gold<C.c){sfx('error');toast('Not enough gold for seeds');return false}SAVE.gold-=C.c;const now=Date.now();
  const ev=Math.random()<(hlp('r05')?.25:.5)?{at:now+growMs(s)*(.25+Math.random()*.5),k:Math.random()<.5?'🐛':'🌿'}:null;
  f.plots[i]={s,t:now,ev,w:0};f.last=s;return true}
-function tapPlot(i,el){const f=F();const p=f.plots[i];
+function tapPlot(i,el){const f=FARM();const p=f.plots[i];
  if(p===undefined){return}
  if(!p){UI.lzSeed(i);return}
  const ev=plotEv(p);
@@ -3224,20 +3224,20 @@ function tapPlot(i,el){const f=F();const p=f.plots[i];
 /* ================= farm: animals ================= */
 const aniMs=a=>LZ_ANI[a.a].t*60000*(hlp('r01')?.8:1);
 const aniState=a=>!a.t?'hungry':Date.now()>=a.t+aniMs(a)?'ready':'busy';
-const maxPen=()=>Math.min(8,1+Math.floor(F().lv/2));
-function tapAni(i,el){const f=F(),a=f.pen[i],A=LZ_ANI[a.a];const st=aniState(a);
+const maxPen=()=>Math.min(8,1+Math.floor(FARM().lv/2));
+function tapAni(i,el){const f=FARM(),a=f.pen[i],A=LZ_ANI[a.a];const st=aniState(a);
  if(st==='ready'){addB(A.out,1);gainXp(f,A.x,'Farm');a.t=0;sfx('coin');floatAt(el,'+1 '+LZ_PROD[A.out].i);if(!A.feed)a.t=Date.now();persist();UI.lzRender();return}
  if(st==='hungry'){if(A.feed&&!(f.barn[A.feed]>0)){sfx('error');toast(`${A.n} eats ${LZ_CROP[A.feed].n} — grow some first`);return}if(A.feed)take({[A.feed]:1});a.t=Date.now();sfx('tap');floatAt(el,A.feed?'-1 '+LZ_CROP[A.feed].i:'🐝');persist();UI.lzRender();return}
  sfx('tap');toast(`${A.n}: ${LZ_PROD[A.out].n} in ${fmtT(a.t+aniMs(a)-Date.now())}`)}
 /* ================= orders ================= */
-const unlockedItems=()=>{const lv=F().lv;return Object.keys(LZ_CROP).filter(k=>LZ_CROP[k].lv<=lv).concat(F().pen.map(a=>LZ_ANI[a.a].out)).filter((v,i,a)=>a.indexOf(v)===i)};
-function mkOrder(){const items=unlockedItems();const n=1+Math.min(2,Math.floor(Math.random()*(1+F().lv/3)));const need={};
+const unlockedItems=()=>{const lv=FARM().lv;return Object.keys(LZ_CROP).filter(k=>LZ_CROP[k].lv<=lv).concat(FARM().pen.map(a=>LZ_ANI[a.a].out)).filter((v,i,a)=>a.indexOf(v)===i)};
+function mkOrder(){const items=unlockedItems();const n=1+Math.min(2,Math.floor(Math.random()*(1+FARM().lv/3)));const need={};
  for(let i=0;i<n;i++){const k=items[Math.floor(Math.random()*items.length)];need[k]=(need[k]||0)+1+Math.floor(Math.random()*(LZ_CROP[k]?3:2))}
  const val=Object.entries(need).reduce((s,[k,q])=>s+LZ_ALL[k].p*q,0);
  const pool=LZ_WHO.concat(typeof RESCUE!=='undefined'?RESCUE.filter(r=>freed(r.id)).map(r=>r.n):[]);
  return {who:pool[Math.floor(Math.random()*pool.length)],line:LZ_LINE[Math.floor(Math.random()*LZ_LINE.length)],need,g:Math.round(val*1.6*(hlp('r06')?1.2:1))+5,x:Math.round(val/3)+3}}
-function ordTick(){const f=F();if(!f.oi){f.oi=1;while(f.ord.length<3)f.ord.push(mkOrder());f.ordT=0}while(f.ord.length<3&&Date.now()>=(f.ordT||0)){f.ord.push(mkOrder());if(f.ord.length>=3)break;f.ordT=Date.now()+15*60000}if(f.ord.length>=3)f.ordT=0}
-function deliver(i,el){const f=F(),o=f.ord[i];if(!has(o.need)){sfx('error');toast('Not enough in the barn yet');return}take(o.need);const g=leiGive(o.g);gainXp(f,o.x,'Farm');f.ord.splice(i,1);f.ordT=Date.now()+15*60000;sfx('coin');floatAt(el,g?`+${g} ✦`:'+xp');if(g<o.g)toast('Daily gold limit reached — XP still counts');ordTick();persist();UI.lzRender()}
+function ordTick(){const f=FARM();if(!f.oi){f.oi=1;while(f.ord.length<3)f.ord.push(mkOrder());f.ordT=0}while(f.ord.length<3&&Date.now()>=(f.ordT||0)){f.ord.push(mkOrder());if(f.ord.length>=3)break;f.ordT=Date.now()+15*60000}if(f.ord.length>=3)f.ordT=0}
+function deliver(i,el){const f=FARM(),o=f.ord[i];if(!has(o.need)){sfx('error');toast('Not enough in the barn yet');return}take(o.need);const g=leiGive(o.g);gainXp(f,o.x,'Farm');f.ord.splice(i,1);f.ordT=Date.now()+15*60000;sfx('coin');floatAt(el,g?`+${g} ✦`:'+xp');if(g<o.g)toast('Daily gold limit reached — XP still counts');ordTick();persist();UI.lzRender()}
 /* ================= restaurant ================= */
 const recMs=r=>LZ_REC[r].t*60000;
 const maxStove=()=>Math.min(4,2+Math.floor((Rz().lv-1)/3));
@@ -3260,7 +3260,7 @@ function tapStove(i,el){const R=Rz(),s=R.st[i];if(s===undefined)return;
 function collectTill(el){const R=Rz();restTick();if(R.till<=0){sfx('error');toast('The till is empty');return}if(!capLeft()){sfx('error');toast('Daily gold limit reached — the till keeps it for tomorrow');return}const g=leiGive(R.till);R.till-=g;sfx('coin');floatAt(el,`+${g} ✦`);persist();UI.lzRender()}
 /* ================= UI ================= */
 UI.leiTab='farm';
-UI.leisure=function(){sfx('page');F();Rz();ordTick();restTick();UI.lzRender();UI.go('leiS');clearInterval(UI._leiTick);
+UI.leisure=function(){sfx('page');FARM();Rz();ordTick();restTick();UI.lzRender();UI.go('leiS');clearInterval(UI._leiTick);
  UI._leiTick=setInterval(()=>{if(!$('leiS').classList.contains('on')){clearInterval(UI._leiTick);UI._leiTick=0;return}if(UI._kit&&UI._kit.on)return;
   if(UI.leiTab==='rest'){const n=restTick();if(n>0){UI.lzRender();const c=document.querySelector('.lzcust');if(c){const g=['🧑‍🦰','👩','🧔','👵','🧙','🤴','👸','🧝‍♀️'];c.insertAdjacentHTML('beforeend',`<span>${g[Math.floor(Math.random()*g.length)]}</span>`);setTimeout(()=>{const s=c.querySelector('span');s&&s.remove()},3300)}}else UI.lzLive()}
   else UI.lzLive()},1000)};
@@ -3280,7 +3280,7 @@ UI.lzRender=function(){const t=UI.leiTab;$('leiCur').textContent=`✦ ${SAVE.gol
  on('lzHarv',UI.lzHarvestAll);on('lzPlantAll',UI.lzPlantAll);on('lzFeed',UI.lzFeedAll);on('lzBuyPlot',UI.lzBuyPlot);on('lzBuyAni',UI.lzBuyAni);
  on('lzTill',collectTill);on('lzTab',UI.lzBuyTable);on('lzRush',()=>UI.kitStart());on('lzSellAll',UI.lzSellCrops);on('lzHelp',UI.lzHelpInfo)};
 /* farm tab */
-UI.lzFarm=function(){const f=F();let h=topHTML(f,'Farm');
+UI.lzFarm=function(){const f=FARM();let h=topHTML(f,'Farm');
  h+=`<div class="lz-scene" style="${IMGS.lz_bg_farm?`background-image:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.25)),url(${IMGS.lz_bg_farm})`:''}"><div class="lzplots">`;
  const mp=maxPlots();
  f.plots.forEach((p,i)=>{h+=`<div class="lzp" data-pl="${i}"></div>`});
@@ -3291,9 +3291,9 @@ UI.lzFarm=function(){const f=F();let h=topHTML(f,'Farm');
  h+=`</div><p class="note">Tap a plot: plant → 💧 water once (−20% time) → shoo pests 🐛🌿 → harvest. Crops go to the Barn: sell them, fill orders, or cook them in the Restaurant.</p>`;
  h+=`<button class="btn ghost sm" id="lzHelp" style="width:100%">♥ Helpers from the Ledger (${LZ_HELP.filter(x=>hlp(x[0])).length}/8)</button>`;
  return h};
-UI.lzPlotLv=()=>{for(let l=F().lv;l<40;l++){const o=F().lv;F().lv=l;const m=maxPlots();F().lv=o;if(m>F().plots.length)return l}return 40};
+UI.lzPlotLv=()=>{for(let l=FARM().lv;l<40;l++){const o=FARM().lv;FARM().lv=l;const m=maxPlots();FARM().lv=o;if(m>FARM().plots.length)return l}return 40};
 /* live refresh: only update texts/bars, no rebuild */
-UI.lzLive=function(){const f=F();
+UI.lzLive=function(){const f=FARM();
  document.querySelectorAll('#leiBody [data-pl]').forEach(el=>{const p=f.plots[+el.dataset.pl];
   if(!p){el.className='lzp';el.innerHTML='<div class="ic" style="opacity:.35;font-size:22px">＋</div>Plant';return}
   const C=LZ_CROP[p.s],left=plotLeft(p),tot=growMs(p.s),ripe=left<=0,ev=plotEv(p);
@@ -3307,34 +3307,34 @@ UI.lzLive=function(){const f=F();
  document.querySelectorAll('#leiBody [data-sv]').forEach(el=>{const s=Rz().st[+el.dataset.sv];if(!s)return;const R=LZ_REC[s.d];const left=s.t+recMs(s.d)-Date.now();
   el.className='lzst '+(left<=0?'done':'cook');const html=`<div class="ic">${lzIc(s.d)}</div><div>${left<=0?'Ready — to counter':R.n}</div>${left>0?`<div class="pb"><i style="width:${(1-left/recMs(s.d))*100}%"></i></div><small>${fmtT(left)}</small>`:''}`;if(el._h!==html){el.innerHTML=html;el._h=html}});
  const tl=document.getElementById('lzTillV');if(tl)tl.textContent=Rz().till;
- const ot=document.getElementById('lzOrdT');if(ot)ot.textContent=F().ordT?fmtT(F().ordT-Date.now()):'';
- if(UI.leiTab==='barn'&&F().ord.length<3&&F().ordT&&Date.now()>=F().ordT){ordTick();UI.lzRender()}};
+ const ot=document.getElementById('lzOrdT');if(ot)ot.textContent=FARM().ordT?fmtT(FARM().ordT-Date.now()):'';
+ if(UI.leiTab==='barn'&&FARM().ord.length<3&&FARM().ordT&&Date.now()>=FARM().ordT){ordTick();UI.lzRender()}};
 const _lzR=UI.lzRender;UI.lzRender=function(){_lzR();UI.lzLive()};
-UI.lzSeed=function(i){const f=F();UI.modal(`<h3>Plant a seed</h3><div class="lzrec">${Object.entries(LZ_CROP).map(([k,C])=>{const ok=C.lv<=f.lv;return `<button class="btn ghost ${ok?'':'no'}" data-sd="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${C.n}<small>${ok?`${fmtT(growMs(k))} · ${C.y} × ✦${C.p} · ${C.x} xp`:`Farm Lv ${C.lv}`}</small></span><small>✦ ${C.c}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
+UI.lzSeed=function(i){const f=FARM();UI.modal(`<h3>Plant a seed</h3><div class="lzrec">${Object.entries(LZ_CROP).map(([k,C])=>{const ok=C.lv<=f.lv;return `<button class="btn ghost ${ok?'':'no'}" data-sd="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${C.n}<small>${ok?`${fmtT(growMs(k))} · ${C.y} × ✦${C.p} · ${C.x} xp`:`Farm Lv ${C.lv}`}</small></span><small>✦ ${C.c}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
  document.querySelectorAll('[data-sd]').forEach(x=>x.onclick=()=>{const C=LZ_CROP[x.dataset.sd];if(C.lv>f.lv){sfx('error');toast(`Reach Farm Lv ${C.lv}`);return}if(plant(i,x.dataset.sd)){persist();UI.closeModal();sfx('tap');UI.lzRender()}})};
-UI.lzHarvestAll=function(){const f=F();let n=0,tx=0;f.plots.forEach((p,i)=>{if(p&&plotLeft(p)<=0){const y=Math.max(1,LZ_CROP[p.s].y-(p.ev&&!p.ev.done?1:0));addB(p.s,y);tx+=LZ_CROP[p.s].x;f.plots[i]=null;n++}});
+UI.lzHarvestAll=function(){const f=FARM();let n=0,tx=0;f.plots.forEach((p,i)=>{if(p&&plotLeft(p)<=0){const y=Math.max(1,LZ_CROP[p.s].y-(p.ev&&!p.ev.done?1:0));addB(p.s,y);tx+=LZ_CROP[p.s].x;f.plots[i]=null;n++}});
  f.plots.forEach(p=>{if(p&&plotEv(p)){p.ev.done=1;tx+=1}});if(!n&&!tx){sfx('error');toast('Nothing ready yet');return}gainXp(f,tx,'Farm');sfx('coin');toast(n?`Harvested ${n} plot${n>1?'s':''}`:'Pests cleared');persist();UI.lzRender()};
-UI.lzPlantAll=function(){const f=F();const s=f.last||'wheat';let n=0;for(let i=0;i<f.plots.length;i++){if(!f.plots[i]){if(!plant(i,s))break;n++}}if(!n){toast('No empty plot');return}persist();sfx('tap');toast(`Planted ${n} × ${LZ_CROP[s].n}`);UI.lzRender()};
-UI.lzFeedAll=function(){const f=F();let c=0,fd=0,miss=0;f.pen.forEach(a=>{const A=LZ_ANI[a.a];if(aniState(a)==='ready'){addB(A.out,1);gainXp(f,A.x,'Farm');a.t=A.feed?0:Date.now();c++}if(aniState(a)==='hungry'){if(!A.feed){a.t=Date.now();return}if(f.barn[A.feed]>0){take({[A.feed]:1});a.t=Date.now();fd++}else miss++}});
+UI.lzPlantAll=function(){const f=FARM();const s=f.last||'wheat';let n=0;for(let i=0;i<f.plots.length;i++){if(!f.plots[i]){if(!plant(i,s))break;n++}}if(!n){toast('No empty plot');return}persist();sfx('tap');toast(`Planted ${n} × ${LZ_CROP[s].n}`);UI.lzRender()};
+UI.lzFeedAll=function(){const f=FARM();let c=0,fd=0,miss=0;f.pen.forEach(a=>{const A=LZ_ANI[a.a];if(aniState(a)==='ready'){addB(A.out,1);gainXp(f,A.x,'Farm');a.t=A.feed?0:Date.now();c++}if(aniState(a)==='hungry'){if(!A.feed){a.t=Date.now();return}if(f.barn[A.feed]>0){take({[A.feed]:1});a.t=Date.now();fd++}else miss++}});
  if(!c&&!fd){sfx('error');toast(miss?'Not enough feed in the barn':'Everyone is busy');return}sfx('coin');toast(`Collected ${c} · fed ${fd}${miss?` · ${miss} still hungry`:''}`);persist();UI.lzRender()};
-UI.lzBuyPlot=function(){const f=F();if(f.plots.length>=maxPlots()){sfx('error');toast(`Reach Farm Lv ${UI.lzPlotLv()} for another plot`);return}const c=plotPrice(f.plots.length);
+UI.lzBuyPlot=function(){const f=FARM();if(f.plots.length>=maxPlots()){sfx('error');toast(`Reach Farm Lv ${UI.lzPlotLv()} for another plot`);return}const c=plotPrice(f.plots.length);
  UI.confirm(`Clear a new plot for ✦ ${c}?`,()=>{if(SAVE.gold<c){sfx('error');toast('Not enough gold');return}SAVE.gold-=c;f.plots.push(null);persist();sfx('coin');UI.lzRender()})};
-UI.lzBuyAni=function(){const f=F();if(f.pen.length>=maxPen()){sfx('error');toast(`Pen full — more room at Farm Lv ${f.lv+(f.lv%2?1:2)}`);return}
+UI.lzBuyAni=function(){const f=FARM();if(f.pen.length>=maxPen()){sfx('error');toast(`Pen full — more room at Farm Lv ${f.lv+(f.lv%2?1:2)}`);return}
  UI.modal(`<h3>Buy an animal</h3><div class="lzrec">${Object.entries(LZ_ANI).map(([k,A])=>{const ok=A.lv<=f.lv;return `<button class="btn ghost ${ok?'':'no'}" data-ba="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${A.n}<small>${ok?`${A.feed?'eats '+LZ_CROP[A.feed].i+' · ':''}${LZ_PROD[A.out].i} ${LZ_PROD[A.out].n} every ${fmtT(LZ_ANI[k].t*60000*(hlp('r01')?.8:1))}`:`Farm Lv ${A.lv}`}</small></span><small>✦ ${A.c}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
  document.querySelectorAll('[data-ba]').forEach(x=>x.onclick=()=>{const A=LZ_ANI[x.dataset.ba];if(A.lv>f.lv){sfx('error');toast(`Reach Farm Lv ${A.lv}`);return}if(SAVE.gold<A.c){sfx('error');toast('Not enough gold');return}SAVE.gold-=A.c;f.pen.push({a:x.dataset.ba,t:A.feed?0:Date.now()});persist();UI.closeModal();sfx('coin');UI.lzRender()})};
 UI.lzHelpInfo=function(){UI.modal(`<h3>Helpers</h3><p class="note">People you free from the Ledger of Debts lend a hand here once their story is complete.</p><div class="lzrec">${LZ_HELP.map(([id,n,d])=>`<div class="btn ghost ${hlp(id)?'':'no'}" style="cursor:default;justify-content:flex-start">${hlp(id)?'♥ '+n:'🔒 '+(SAVE.res&&SAVE.res[id]?n:'???')}<small style="margin-left:auto">${d}</small></div>`).join('')}<button class="btn" onclick="UI.closeModal()">Close</button></div>`)};
 /* barn tab */
-UI.lzBarn=function(){const f=F();ordTick();let h=topHTML(f,'Farm');const items=Object.entries(f.barn).filter(([k,n])=>n>0);
+UI.lzBarn=function(){const f=FARM();ordTick();let h=topHTML(f,'Farm');const items=Object.entries(f.barn).filter(([k,n])=>n>0);
  h+=`<div class="lzsec">Orders <small>${f.ord.length<3&&f.ordT?'next in <span id="lzOrdT"></span>':''}</small></div>`;
  h+=f.ord.map((o,i)=>{const ok=has(o.need);const nm=o.who;const por=typeof RESCUE!=='undefined'&&(RESCUE.find(r=>r.n===nm));const img=por?(IMGS['P_'+por.id]||''):(nm==='Clementine'?(IMGS.L_clem||IMGS.P_clem||''):'');
   return `<div class="lzord"><div class="who" style="${img?`background-image:url(${img})`:''}">${img?'':esc(nm[0].toUpperCase())}</div><div class="od"><b>${esc(nm[0].toUpperCase()+nm.slice(1))}</b> — ${o.line}…<div class="need">${Object.entries(o.need).map(([k,q])=>`<span class="${(f.barn[k]||0)>=q?'':'no'}">${lzIc(k)}${f.barn[k]||0}/${q}</span>`).join('')}</div>✦ ${o.g} · ${o.x} xp</div><button class="btn sm ${ok?'':'ghost'}" data-od="${i}">${ok?'Deliver':'—'}</button></div>`}).join('')||'<p class="note">New orders arrive every 15 minutes.</p>';
  h+=`<div class="lzsec">Barn <small>tap an item to sell</small></div>`;
  h+=items.length?`<div class="lzbarn">${items.map(([k,n])=>`<div class="lzit" data-it="${k}"><b>${n}</b><div class="ic">${lzIc(k)}</div>${LZ_ALL[k].n}<br><small>✦ ${LZ_ALL[k].p}</small></div>`).join('')}</div><div class="lzbar"><button class="btn ghost sm" id="lzSellAll">Sell all crops (keep 5 each)</button></div>`:'<p class="note">Empty — harvest something on the farm.</p>';
  h+=`<p class="note">Selling and orders pay gold up to today's leisure limit (✦ ${leiCap()}, +25 for each person freed from the Ledger). Items never spoil.</p>`;return h};
-UI.lzSell=function(k){const f=F();const n=f.barn[k]||0;if(!n)return;const it=LZ_ALL[k];
+UI.lzSell=function(k){const f=FARM();const n=f.barn[k]||0;if(!n)return;const it=LZ_ALL[k];
  UI.modal(`<h3>${it.i} ${it.n}</h3><p>You have ${n}. Sells for ✦ ${it.p} each.</p><div class="mrow"><button class="btn ghost" data-sl="1">Sell 1</button><button class="btn ghost" data-sl="${Math.max(1,Math.floor(n/2))}">Sell half</button><button class="btn" data-sl="${n}">Sell all</button></div><div class="mrow"><button class="btn ghost sm" onclick="UI.closeModal()">Cancel</button></div>`);
  document.querySelectorAll('[data-sl]').forEach(x=>x.onclick=()=>{const q=Math.min(+x.dataset.sl,f.barn[k]||0);if(!capLeft()){sfx('error');toast('Merchants are done for today — come back tomorrow');return}const room=Math.floor(capLeft()/it.p);const s=Math.max(0,Math.min(q,room));if(!s){sfx('error');toast('Not enough of today\'s limit left');return}take({[k]:s});leiGive(s*it.p);sfx('coin');UI.closeModal();toast(`Sold ${s} · +${s*it.p} gold`);UI.lzRender()})};
-UI.lzSellCrops=function(){const f=F();let tot=0;Object.keys(LZ_CROP).forEach(k=>{const ex=(f.barn[k]||0)-5;if(ex>0){const room=Math.floor(capLeft()/LZ_CROP[k].p);const s=Math.min(ex,room);if(s>0){take({[k]:s});tot+=leiGive(s*LZ_CROP[k].p)}}});if(!tot){sfx('error');toast(capLeft()?'Nothing extra to sell':'Daily limit reached');return}sfx('coin');toast(`+${tot} gold`);UI.lzRender()};
+UI.lzSellCrops=function(){const f=FARM();let tot=0;Object.keys(LZ_CROP).forEach(k=>{const ex=(f.barn[k]||0)-5;if(ex>0){const room=Math.floor(capLeft()/LZ_CROP[k].p);const s=Math.min(ex,room);if(s>0){take({[k]:s});tot+=leiGive(s*LZ_CROP[k].p)}}});if(!tot){sfx('error');toast(capLeft()?'Nothing extra to sell':'Daily limit reached');return}sfx('coin');toast(`+${tot} gold`);UI.lzRender()};
 /* restaurant tab */
 UI.lzRest=function(){const R=Rz();restTick();let h=topHTML(R,'Restaurant');
  h+=`<div class="lz-scene rest" style="${IMGS.lz_bg_rest?`background-image:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.35)),url(${IMGS.lz_bg_rest})`:''}">`;
@@ -3343,7 +3343,7 @@ UI.lzRest=function(){const R=Rz();restTick();let h=topHTML(R,'Restaurant');
  h+=`<div class="lztill"><span>💰 Till: ✦ <b id="lzTillV">${R.till}</b></span><button class="btn sm" id="lzTill">Collect</button></div></div>`;
  h+=`<div class="lzbar"><button class="btn ghost sm" id="lzTab">🪑 Add a table ✦ ${tablePrice()}</button><button class="btn ghost sm" id="lzRush">⏱ Rush Hour</button></div>`;
  h+=`<p class="note">Cook with farm ingredients. Finished dishes go on the counter and guests buy them by the serving — even while you are away (up to ${hlp('r08')?24:8} h). More tables, more guests. Restaurant levels unlock recipes and stoves.</p>`;return h};
-UI.lzRecipe=function(i){const R=Rz(),f=F();UI.modal(`<h3>Cook</h3><div class="lzrec">${Object.entries(LZ_REC).map(([k,r])=>{const ok=r.lv<=R.lv,hv=has(r.in);return `<button class="btn ghost ${ok&&hv?'':'no'}" data-rc="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${r.n}<small>${ok?Object.entries(r.in).map(([g,q])=>`${lzIc(g)}${f.barn[g]||0}/${q}`).join(' ')+` · ${fmtT(recMs(k))}`:`Restaurant Lv ${r.lv}`}</small></span><small>${r.s}×✦${dishPrice(k)}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
+UI.lzRecipe=function(i){const R=Rz(),f=FARM();UI.modal(`<h3>Cook</h3><div class="lzrec">${Object.entries(LZ_REC).map(([k,r])=>{const ok=r.lv<=R.lv,hv=has(r.in);return `<button class="btn ghost ${ok&&hv?'':'no'}" data-rc="${k}"><span class="ic">${lzIc(k)}</span><span style="flex:1">${r.n}<small>${ok?Object.entries(r.in).map(([g,q])=>`${lzIc(g)}${f.barn[g]||0}/${q}`).join(' ')+` · ${fmtT(recMs(k))}`:`Restaurant Lv ${r.lv}`}</small></span><small>${r.s}×✦${dishPrice(k)}</small></button>`}).join('')}<button class="btn" onclick="UI.closeModal()">Cancel</button></div>`);
  document.querySelectorAll('[data-rc]').forEach(x=>x.onclick=()=>{const r=LZ_REC[x.dataset.rc];if(r.lv>R.lv){sfx('error');toast(`Reach Restaurant Lv ${r.lv}`);return}if(!has(r.in)){sfx('error');toast('Missing ingredients — check the farm');return}take(r.in);R.st[i]={d:x.dataset.rc,t:Date.now()};persist();UI.closeModal();sfx('tap');UI.lzRender()})};
 UI.lzBuyTable=function(){const R=Rz();if(tables()>=8){toast('The dining room is full');return}const c=tablePrice();UI.confirm(`Add a table for ✦ ${c}? (+20% guests)`,()=>{if(SAVE.gold<c){sfx('error');toast('Not enough gold');return}restTick();SAVE.gold-=c;R.tab=tables()+1;persist();sfx('coin');UI.lzRender()})};
 /* stove slots grow with restaurant level */
@@ -3371,7 +3371,7 @@ UI.kitTap=function(i){const K=UI._kit;if(!K||!K.on)return;const want=K.q[0].o.sl
 UI.kitEnd=function(early){const K=UI._kit;if(!K||!K.on)return;K.on=0;clearInterval(K.iv);const g=leiGive(K.earned);const R=Rz();R.xp+=K.served;restTick();if(K.served>(SAVE.kBest||0))SAVE.kBest=K.served;persist();sfx(g?'coin':'page');
  UI.modal(`<h3>Shift over</h3><p>${K.served} dishes served (+${K.served} restaurant xp).<br>Tips ✦ ${K.earned}${g<K.earned?` — today's limit paid ✦ ${g}`:''}.</p><div class="mrow"><button class="btn" onclick="UI.closeModal();UI.leiTab='rest';UI.lzRender()">OK</button></div>`)};
 /* attention dot for the home button */
-UI.leiAttention=function(){try{const f=F(),R=Rz();restTick();return capLeft()>0&&(f.plots.some(p=>p&&plotLeft(p)<=0)||f.pen.some(a=>aniState(a)==='ready')||R.till>=20||R.st.some(s=>s&&Date.now()>=s.t+recMs(s.d))||f.ord.some(o=>has(o.need)))}catch(e){return false}};
+UI.leiAttention=function(){try{const f=FARM(),R=Rz();restTick();return capLeft()>0&&(f.plots.some(p=>p&&plotLeft(p)<=0)||f.pen.some(a=>aniState(a)==='ready')||R.till>=20||R.st.some(s=>s&&Date.now()>=s.t+recMs(s.d))||f.ord.some(o=>has(o.need)))}catch(e){return false}};
 /* home button */
 (()=>{const ld=document.getElementById('btnLedger')||document.getElementById('btnGuests');if(ld&&!document.getElementById('btnLeisure')){const bt=document.createElement('button');bt.className='btn ghost';bt.id='btnLeisure';bt.setAttribute('onclick','UI.leisure()');bt.textContent='🌾 Farm & Kitchen';bt.onclick=()=>UI.leisure();ld.after(bt)}})();
 /* optional art slots (ChatGPT): backgrounds + icons; emoji are used until they're added */
@@ -3444,7 +3444,7 @@ function albImages(w){const out=[];const add=(s,cap,ok)=>out.push({s,cap,ok:ok&&
  if(typeof SCENE_EV!=='undefined')SCENE_EV.filter(e=>e.chr===w&&STORY[e.key]&&STORY[e.key].w!==w).forEach(e=>add('E_'+e.id,e.t,SAVE.seenE&&SAVE.seenE[e.id]));
  const h=HER.find(x=>x.id===w);if(h){const af=SAVE.aff[w]||0;for(let i=1;i<=5;i++)add(`CG_${w}_${i}`,(typeof CGNAME!=='undefined'?CGNAME[i-1]:'Memory '+i),i<=af)}
  return out}
-const albCards=w=>Object.keys(CARDS).filter(id=>id===w||CARDS[id].hero===w);
+const albCards=w=>Object.keys(CARDS).filter(id=>id===w||CARDS[id].hero===w||CARDS[id].rescue===(w==='lyra'?'clem':w));
 UI.album=function(){sfx('page');UI.renderAlbum();UI.go('albS')};
 UI.renderAlbum=function(){const t=UI.albTab;const b=$('albBody');
  let h=`<div class="albtabs">${ALB_TABS.map(([k,v])=>`<button class="tab ${k===t?'on':''}" data-at="${k}">${v}</button>`).join('')}</div>`;
@@ -3491,6 +3491,331 @@ const _hi24=UI.homeInfo;UI.homeInfo=function(){_hi24.apply(UI,arguments);try{
  dot('btnLeisure',UI.leiAttention());
  dot('btnGuests',GUESTS.some(g=>SAVE.guests&&SAVE.guests[g.id]&&!SAVE.seen[gKey(g)]));
 }catch(e){}};
+</script>
+<style>
+.lsk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
+.lsk button{border-radius:10px;border:1px solid var(--line);background:linear-gradient(180deg,#2b1f1b,#171012);color:#dcc;padding:7px 5px;font-size:10.5px;line-height:1.3;text-align:center;position:relative;min-height:84px}
+.lsk button b{display:block;font-size:12px;color:var(--bone);margin:2px 0}
+.lsk button .li{font-size:20px;line-height:1}
+.lsk button.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 12px rgba(233,201,143,.25)}
+.lsk button.lock{opacity:.45}
+.lsk button .pv{position:absolute;top:4px;right:5px;font-size:10px;color:#9fd8ff}
+.prov{display:flex;align-items:center;gap:8px;font-size:12px;margin:6px 0}
+.prov .bar{flex:1;height:7px;border-radius:4px;background:#2a1f1c;overflow:hidden}.prov .bar i{display:block;height:100%;background:linear-gradient(90deg,#5aa0d8,#9fd8ff)}
+.prov.over .bar i{background:linear-gradient(90deg,#d85a5a,#ff9f9f)}.prov.over{color:#ff9f9f}
+.reqtag{font-size:10px;padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.08);margin-left:4px}
+.dchip .pv{color:#9fd8ff;font-size:10px;margin-left:3px}
+</style>
+<script>
+/* ===== v17 · Gwent-inspired deckbuilding: one class per floor, 3 leader skills, provisions, 32 new cards ===== */
+/* ---------- 1. new cards (4 per class + 4 neutral) ---------- */
+F('sw14','sw','B',2,2,2,'Drill Sergeant','',{fan:[{o:'kw',k:'rush',t:'pickA'}]},'short dark red hair, stern hazel eyes, padded gambeson with steel pauldrons, wooden training sword raised, barking orders');
+F('sw15','sw','S',3,3,2,'Valcrest Duelist','rush shield',null,'long silver braid, violet eyes, fencing doublet with steel cuirass, rapier, elegant en garde stance');
+S('sw16','sw','S',3,'Shield Wall',[{o:'buff',a:0,h:2,t:'allA'}],'row of overlapping kite shields with a golden lion crest, sparks, castle gate');
+F('sw17','sw','G',7,5,7,'Iron Matron','ward',{fan:[{o:'summon',id:'t_squire',n:2}]},'mature woman, short grey hair, scar over one eye, massive full plate armor, warhammer, veteran commander');
+F('fo14','fo','B',1,1,1,'Fox Trickster','storm',{fan:[{o:'if',c:'combo2',then:[{o:'draw',n:1}]}]},'fox ears and fluffy tail, orange hair, sly golden eyes, leaf-patterned tunic, playing card between her fingers');
+S('fo15','fo','S',1,'Mistletoe Charm',[{o:'buff',a:1,h:1,t:'pickA'},{o:'if',c:'combo3',then:[{o:'draw',n:1}]}],'sprig of glowing mistletoe tied with a red ribbon, fairy sparkles');
+F('fo16','fo','B',5,4,6,'Treant Sentinel','ward',{fan:[{o:'heal',n:2}]},'tall dryad guardian, bark armor, mossy green hair, amber eyes, wooden greatshield');
+F('fo17','fo','G',4,3,3,'Moonlit Dryad','',{fan:[{o:'if',c:'combo3',then:[{o:'summon',id:'t_wisp',n:2},{o:'buff',a:1,h:0,t:'otherA'}]}]},'dryad, long silver-green hair with white flowers, softly glowing eyes, petal dress, full moon behind');
+F('ha14','ha','B',2,1,3,'Choir Acolyte','',{fan:[{o:'heal',n:2}]},'acolyte woman, short auburn hair, white choir robe, singing, hymn book');
+S('ha15','ha','S',3,'Sacred Oath',[{o:'summon',id:'t_angel',n:1},{o:'heal',n:2}],'golden oath sigil glowing on a chapel floor, angel feather falling, holy light beam');
+F('ha16','ha','S',4,3,3,'Inquisitor','',{fan:[{o:'destroy',t:'pickF',max:2}]},'inquisitor woman, black and white habit, long black hair, cold blue eyes, silver crossbow');
+F('ha17','ha','G',7,5,7,'Archangel','ward shield',{fan:[{o:'summon',id:'t_angel',n:1}]},'archangel, six white wings, long golden hair, white and gold armor, flaming sword, halo');
+F('dr14','dr','B',1,1,2,'Hearth Keeper','',{fan:[{o:'if',c:'overflow',then:[{o:'draw',n:1}]}]},'dragon girl, short ember-orange hair, small horns, leather apron, bellows, forge fire');
+F('dr15','dr','S',3,3,2,'Wyvern Rider','rush',{fan:[{o:'if',c:'overflow',then:[{o:'buff',a:2,h:0,t:'self'}]}]},'dragon girl, short teal hair, flight goggles, leather riding armor, lance, wyvern behind her');
+S('dr16','dr','S',2,'Scale Blessing',[{o:'buff',a:1,h:3,t:'pickA'}],'shimmering dragon scales forming armor around a glowing heart, embers');
+F('dr17','dr','G',7,6,6,'Magma Wyrm Maiden','',{fan:[{o:'dmg',n:3,t:'pickF'},{o:'if',c:'overflow',then:[{o:'dmg',n:2,t:'allE'}]}]},'dragon girl, obsidian horns, long black hair with glowing lava streaks, molten armor, lava wings');
+F('ru14','ru','B',1,1,2,'Rune Student','',{lw:[{o:'draw',n:1}]},'student mage, round glasses, short pink hair, academy robe, glowing rune chalk');
+S('ru15','ru','S',4,'Chain Lightning',[{o:'dmg',n:2,t:'pick'},{o:'dmg',n:1,t:'rand'},{o:'dmg',n:1,t:'rand'}],'forked blue lightning chaining between targets, arcane library',{sb:1});
+F('ru16','ru','S',5,3,4,'Golem Forgemistress','',{fan:[{o:'summon',id:'t_golem',n:2}]},'blacksmith mage woman, tied-back copper hair, leather apron, rune hammer, glowing anvil');
+F('ru17','ru','G',6,4,5,'Astral Witch','',{fan:[{o:'draw',n:2}],spell:[{o:'buff',a:1,h:1,t:'self'}]},'witch, long navy hair with star sparkles, starry cloak, astrolabe staff, constellations');
+F('bl14','bl','B',1,1,2,'Thirsting Novice','drain',null,'vampire novice, short white hair, red eyes, black lace choker, dark novice dress');
+S('bl15','bl','S',1,'Crimson Sacrament',[{o:'self',n:3},{o:'dmg',n:4,t:'pickF'}],'chalice overflowing with blood, red light, gothic altar');
+F('bl16','bl','S',3,3,3,'Masquerade Dancer','storm',{fan:[{o:'self',n:1}]},'masked dancer, ornate half mask, long burgundy hair, red ball gown, ballroom');
+F('bl17','bl','G',8,6,7,'Crimson Matriarch','drain',{fan:[{o:'summon',id:'t_bat',n:2},{o:'if',c:'veng',then:[{o:'heal',n:5}]}]},'mature vampire queen, very long crimson hair, red eyes, black and red royal gown, bat wings, throne');
+F('sh14','sh','B',2,1,3,'Bone Collector','',{fan:[{o:'if',c:'nec2',then:[{o:'summon',id:'t_skel',n:1}]}]},'pale woman, messy black hair, sack of bones, stitched coat, lantern');
+S('sh15','sh','S',2,'Soul Harvest',[{o:'dmg',n:2,t:'pickF'},{o:'if',c:'nec3',then:[{o:'draw',n:1}]}],'scythe sweeping through ghostly souls, purple mist');
+F('sh16','sh','S',4,2,5,'Crypt Warden','ward',{lw:[{o:'summon',id:'t_skel',n:1}]},'crypt guardian woman, hood, grey hair, chainmail, iron key ring, tombstones');
+F('sh17','sh','G',7,5,5,'Lady of Wails','',{fan:[{o:'if',c:'nec5',then:[{o:'dmg',n:2,t:'allEnemy'}],else:[{o:'dmg',n:1,t:'allE'}]}]},'banshee lady, floating, very long white hair, black tattered veil dress, glowing teal eyes');
+F('ne14','ne','B',2,1,2,'Hotel Porter','',{fan:[{o:'draw',n:1}]},'hotel porter woman, short black hair, red bellhop uniform with gold buttons, carrying suitcases');
+F('ne15','ne','S',3,2,4,'Night Watch','ward',{fan:[{o:'heal',n:2}]},'night watchwoman, short brown hair, long cloak, lantern, halberd');
+F('ne16','ne','S',4,3,3,'Wandering Duelist','storm',{fan:[{o:'dmg',n:1,t:'pickF'}]},'wandering swordswoman, wide traveller\'s hat, long auburn ponytail, patched cloak, longsword');
+F('ne17','ne','G',7,5,6,'Clockwork Sentinel','ward',{lw:[{o:'draw',n:2}]},'clockwork automaton woman, brass and porcelain body, glowing clock heart, art-deco design');
+const NEW17=['sw14','sw15','sw16','sw17','fo14','fo15','fo16','fo17','ha14','ha15','ha16','ha17','dr14','dr15','dr16','dr17','ru14','ru15','ru16','ru17','bl14','bl15','bl16','bl17','sh14','sh15','sh16','sh17','ne14','ne15','ne16','ne17'];
+try{if(SAVE&&SAVE.coll)NEW17.forEach(id=>{if(SAVE.coll[id]==null)SAVE.coll[id]=0})}catch(e){}
+/* bronze new cards of classes you already own come for free (like grantClass does) */
+const _gc25=grantClass;grantClass=function(cls){_gc25(cls);NEW17.forEach(id=>{const c=CARDS[id];if(c.cls===cls&&c.r==='B')SAVE.coll[id]=Math.max(SAVE.coll[id]||0,2)})};
+/* ---------- 2. one required class per floor (story) ---------- */
+const FLOOR_REQ=[
+ {c:'sw',w:'Clementine\'s night guard is all the steel you have.'},
+ {c:'sw',w:'Seraphine\'s knights escort you into the overgrown suites.'},
+ {c:'fo',w:'Lirien\'s grove grows up through the chapel\'s cracked floor.'},
+ {c:'ha',w:'Only Aurelia\'s wards can hold back the dragonfire.'},
+ {c:'dr',w:'Ignis\' fire burns through the library\'s sealed wards.'},
+ {c:'ru',w:'Celestia\'s sight cuts through every mask in the ballroom.'},
+ {c:'bl',w:'Carmilla knows the way through the dark below.'}];
+const reqOf=st=>st&&st.kind!=='tut'&&!st.tower&&st.ch>=0&&FLOOR_REQ[st.ch]?FLOOR_REQ[st.ch]:null;
+const floorsFor=cls=>FLOOR_REQ.map((r,i)=>r.c===cls?i+1:0).filter(Boolean);
+const _ss25=UI.stageSheet;UI.stageSheet=function(st){_ss25.call(UI,st);const R=reqOf(st);if(!R)return;const m=document.querySelector('#modal .sheetH');if(!m)return;
+ const box=m.closest('#modal')||document;const ok=SAVE.unl.includes(R.c);
+ m.insertAdjacentHTML('afterend',`<div class="rule" style="border-color:${CLS[R.c].c}88"><b style="color:${CLS[R.c].c}">Required deck: ${CLS[R.c].n}</b> — ${R.w}${ok?'':'<br><small>Unlock it by clearing the previous floor.</small>'}</div>`);
+ box.querySelectorAll('.mrow .btn.ghost.sm').forEach(b=>{if(/^Deck:/.test(b.textContent)){b.textContent='Deck: '+CLS[R.c].n;b.onclick=()=>{UI.closeModal();UI.deckCls=R.c;UI.deck()}}});
+ box.querySelectorAll('.note').forEach(n=>{n.innerHTML=n.innerHTML.replace(/Unlock class [A-Za-z]+/,'Unlock class '+CLS[CHAP[st.ch].cls].n)})};
+const _bs25=B.start;B.start=function(st){const R=reqOf(st);if(R&&SAVE.cls!==R.c){if(!SAVE.unl.includes(R.c))grantClass(R.c);SAVE.cls=R.c;persist();setTimeout(()=>toast(`${CLS[R.c].n} deck — required on this floor`),600)}return _bs25.call(B,st)};
+/* ---------- 3. leader skills: 3 per class, unlocked by the floor's heroines ---------- */
+const HPX={
+ sw:[HPW.sw,{n:'Rally',i:'⚐',c:2,ops:[{o:'buff',a:1,h:0,t:'allA'}],pv:2,by:'seraphine'},{n:'Iaido',i:'⚔',c:3,ops:[{o:'dmg',n:3,t:'pickF'}],pv:0,by:'kaede'}],
+ fo:[HPW.fo,{n:'Thorn Volley',i:'❧',c:2,ops:[{o:'dmg',n:1,t:'rand'},{o:'dmg',n:1,t:'rand'}],pv:2,by:'lirien'},{n:'Wisp Dance',i:'✿',c:3,ops:[{o:'summon',id:'t_wisp',n:2}],pv:0,by:'mira'}],
+ ha:[HPW.ha,{n:'Guardian Wing',i:'✦',c:3,ops:[{o:'summon',id:'t_angel',n:1}],pv:2,by:'aurelia'},{n:'Moon Vigil',i:'☽',c:2,ops:[{o:'buff',a:0,h:2,t:'pickA'},{o:'heal',n:1}],pv:0,by:'selene'}],
+ dr:[HPW.dr,{n:'Kindling',i:'♨',c:2,ops:[{o:'self',n:1},{o:'dmg',n:2,t:'pick'}],pv:2,by:'ignis'},{n:'Tidecall',i:'≋',c:3,ops:[{o:'heal',n:2},{o:'buff',a:0,h:1,t:'allA'}],pv:0,by:'aqualis'}],
+ ru:[HPW.ru,{n:'Insight',i:'✧',c:3,ops:[{o:'draw',n:1}],pv:2,by:'celestia'},{n:'Golemcraft',i:'◆',c:3,ops:[{o:'summon',id:'t_golem',n:1}],pv:0,by:'vesper'}],
+ bl:[HPW.bl,{n:'Crimson Kiss',i:'♥',c:2,ops:[{o:'self',n:1},{o:'dmg',n:2,t:'pickF'}],pv:2,by:'carmilla'},{n:'Bat Swarm',i:'⚚',c:2,ops:[{o:'summon',id:'t_bat',n:1}],pv:0,by:'rhea'}],
+ sh:[HPW.sh,{n:'Grave Call',i:'☠',c:3,ops:[{o:'summon',id:'t_skel',n:1}],pv:2,by:'morrigan'},{n:'Mark of Night',i:'✕',c:2,ops:[{o:'kw',k:'bane',t:'pickA'}],pv:0,by:'noctis'}]};
+Object.values(HPX).forEach(a=>a[0].pv=a[0].pv==null?5:a[0].pv);
+const LSK_NEED=2; // ♥ with that heroine
+const lskOpen=(cls,i)=>i===0||((SAVE.aff[HPX[cls][i].by]||0)>=LSK_NEED);
+const lskOf=cls=>{SAVE.lsk=SAVE.lsk||{};const i=SAVE.lsk[cls]||0;return lskOpen(cls,i)?i:0};
+const _hpOf25=hpOf;hpOf=function(pi){const c=G.hcls&&G.hcls[pi];if(!c)return null;if(pi===0&&HPX[c])return HPX[c][lskOf(c)];return HPW[c]};
+/* ---------- 4. provisions (Gwent): every card costs provisions, the deck has a budget ---------- */
+const PROV={B:2,S:3,G:5,L:7};
+const provOf=id=>PROV[CARDS[id].r]||2;
+const PROV_BASE=62;
+const provCap=cls=>PROV_BASE+(HPX[cls]?HPX[cls][lskOf(cls)].pv:0);
+const provSum=d=>d.reduce((s,id)=>s+provOf(id),0);
+/* trim a deck that is over budget: swap the most expensive extra cards for cheaper ones you own */
+function provFix(cls,d){d=d.slice();const cap=provCap(cls);let guard=40;
+ while(provSum(d)>cap&&guard-->0){const cnt={};d.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  const pool=CL.filter(id=>(CARDS[id].cls===cls||CARDS[id].cls==='ne')&&(SAVE.coll[id]||0)>(cnt[id]||0)&&(cnt[id]||0)<maxCopies(id)).sort((a,b)=>provOf(a)-provOf(b)||CARDS[a].cost-CARDS[b].cost);
+  const worst=d.slice().sort((a,b)=>provOf(b)-provOf(a)||(CARDS[b].r==='L')-(CARDS[a].r==='L'))[0];
+  const rep=pool.find(id=>provOf(id)<provOf(worst));d.splice(d.indexOf(worst),1);if(rep)d.push(rep)}
+ return d}
+const _ab25=autoBuild;autoBuild=function(cls,own,must,size){const d=_ab25(cls,own,must,size);return own===SAVE.coll?provFix(cls,d):d};
+const _pd25=UI.playerDeck;UI.playerDeck=function(cls){let d=_pd25.call(UI,cls);if(provSum(d)>provCap(cls)){d=provFix(cls,d);if(d.length<DECK)d=_ab25(cls,SAVE.coll,d);SAVE.decks[cls]=d;persist()}return d};
+const _da25=UI.deckAdd;UI.deckAdd=function(id){const cls=UI.deckCls,d=SAVE.decks[cls]||[];if(d.length<DECK&&provSum(d)+provOf(id)>provCap(cls)){sfx('error');return toast(`Over the provision budget (${provSum(d)+provOf(id)}/${provCap(cls)}) — swap out an expensive card`)}return _da25.call(UI,id)};
+/* deck screen: leader skill picker + provision bar + floor tags */
+const _rd25=UI.renderDeck;UI.renderDeck=function(){_rd25.call(UI);const cls=UI.deckCls;const b=$('deckBody');if(!b||!HPX[cls])return;const d=SAVE.decks[cls]||[];
+ b.querySelectorAll('.tabs .tab').forEach(t=>{const k=Object.keys(CLS).find(k=>t.textContent.includes(CLS[k].n));if(k){const f=floorsFor(k);if(f.length)t.insertAdjacentHTML('beforeend',`<span class="reqtag">F${f.join('·')}</span>`)}});
+ const cur=lskOf(cls),ps=provSum(d),cap=provCap(cls);
+ const h=`<div class="sec" style="margin-top:6px">Leader Skill</div><div class="lsk">${HPX[cls].map((s,i)=>{const op=lskOpen(cls,i);const by=s.by&&HER.find(x=>x.id===s.by);return `<button class="${i===cur?'on':''} ${op?'':'lock'}" data-ls="${i}"><span class="pv">+${s.pv}</span><span class="li">${s.i}</span><b>${esc(s.n)}</b>${s.c} PP · ${s.ops.map(opTx).join('. ')}${op?'':`<br><small>🔒 ${LSK_NEED}♥ ${by?esc(by.n):''}</small>`}</button>`}).join('')}</div>
+ <div class="prov ${ps>cap?'over':''}"><span>Provisions</span><div class="bar"><i style="width:${Math.min(100,ps/cap*100)}%"></i></div><span><b>${ps}</b> / ${cap}</span></div>
+ <p class="note" style="margin-top:0">Every card costs provisions (Bronze 2 · Silver 3 · Gold 5 · Legendary 7). Weaker leader skills give a bigger budget (+${HPX[cls].map(s=>s.pv).join(' / +')}). Each floor asks for one class — the tag F1·2 shows where this deck is required.</p>`;
+ const dtop=b.querySelector('.dtop');if(dtop)dtop.insertAdjacentHTML('afterend',h);
+ b.querySelectorAll('[data-ls]').forEach(x=>x.onclick=()=>{const i=+x.dataset.ls;if(!lskOpen(cls,i)){sfx('error');const s=HPX[cls][i];toast(`Reach ${LSK_NEED}♥ with ${HER.find(h=>h.id===s.by).n} to unlock`);return}SAVE.lsk=SAVE.lsk||{};SAVE.lsk[cls]=i;
+  const dd=SAVE.decks[cls]||[];if(provSum(dd)>provCap(cls)){SAVE.decks[cls]=provFix(cls,dd);toast('Deck trimmed to fit the new budget')}persist();sfx('tap');UI.renderDeck()});
+ b.querySelectorAll('.dlist .dchip').forEach(c=>{const m=(c.getAttribute('onclick')||'').match(/deckRem\('([^']+)'\)/);if(m)c.insertAdjacentHTML('beforeend',`<span class="pv">◈${provOf(m[1])}</span>`)});
+ if(ps>cap){SAVE.decks[cls]=provFix(cls,d);persist()}};
+/* boss now unlocks the class of the floor you just won over (the keyholders join you) */
+const NEXT_REQ=ch=>FLOOR_REQ[ch+1]?FLOOR_REQ[ch+1].c:null;
+</script>
+<script>
+/* forced classes remove counter-picking, so floor heroines from Floor 2 on lose 2 HP (tested with the battle bot) */
+const _stg25=stages;stages=function(){const S=_stg25();if(!S._adj25){S._adj25=1;S.forEach(s=>{if((s.kind==='mid'||s.kind==='boss')&&s.ch>=1)s.ehp-=2;if(s.key==='c5n8')s.ehp-=2})}return S};
+</script>
+<style>
+/* ===== v17 · Battle preparation screen ===== */
+#prepS .body{padding-bottom:calc(96px + var(--sab,0px))}
+.pp-hero{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--goldd);min-height:190px;background:#140c10 center 18%/cover;display:flex;align-items:flex-end}
+.pp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,8,0) 25%,rgba(10,6,8,.92) 82%)}
+.pp-hero .in{position:relative;z-index:1;padding:12px 14px;width:100%}
+.pp-hero .kind{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.pp-hero h3{margin:2px 0;font-family:"Cinzel",var(--fh);font-size:22px;color:var(--bone)}
+.pp-hero .meta{font-size:12px;color:#cbb;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pp-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14)}
+.pp-hero .stars{position:absolute;top:10px;right:12px;z-index:1;font-size:18px;color:#ffd75a;text-shadow:0 1px 4px #000}
+.pp-hero .glyphbig{position:absolute;right:14px;top:30px;z-index:1;font-family:"Cinzel",serif;font-size:72px;color:rgba(255,255,255,.08)}
+.pp-card{margin-top:12px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(38,26,26,.85),rgba(18,12,14,.92));padding:11px 12px}
+.pp-card h4{margin:0 0 8px;font-family:"Cinzel",var(--fh);font-size:14px;color:var(--bone);display:flex;align-items:center;gap:8px}
+.pp-card h4 small{margin-left:auto;font-family:inherit;font-size:11px;color:#a99}
+.pp-rules .rule{margin:6px 0 0}
+.pp-goals{display:grid;gap:5px;font-size:12.5px}.pp-goals div{display:flex;gap:8px;align-items:center}.pp-goals b{color:#ffd75a}
+.pp-rew{font-size:11.5px;color:#cbb;margin-top:6px}
+.pp-deck{display:flex;gap:10px;align-items:center}
+.pp-emb{width:54px;height:54px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;border:1px solid;background:rgba(0,0,0,.35)}
+.pp-emb img{width:40px;height:40px;object-fit:contain}
+.pp-deck .dn{flex:1;min-width:0}.pp-deck .dn b{font-size:15px;color:var(--bone);display:block}.pp-deck .dn span{font-size:11.5px;color:#bba}
+.pp-req{font-size:11.5px;color:#cbb;margin:8px 0 2px;padding:6px 9px;border-left:3px solid;border-radius:4px;background:rgba(0,0,0,.25);font-style:italic}
+.pp-curve{display:flex;gap:3px;align-items:flex-end;height:34px;margin-top:8px}.pp-curve div{flex:1;background:linear-gradient(180deg,#c9a46a,#7a5a2c);border-radius:3px 3px 0 0;min-height:2px;position:relative}.pp-curve span{position:absolute;bottom:-14px;left:0;right:0;text-align:center;font-size:9px;color:#998}
+.pp-slots{display:flex;gap:8px;flex-wrap:wrap}
+.pp-sl{width:56px;height:56px;border-radius:14px;border:1px dashed rgba(233,201,143,.4);display:flex;align-items:center;justify-content:center;font-size:24px;background:rgba(0,0,0,.3);cursor:pointer;position:relative}
+.pp-sl.full{border-style:solid;border-color:var(--gold);background:radial-gradient(circle at 35% 30%,#4a3426,#1a1012)}
+.pp-sl img{width:42px;height:42px;object-fit:contain}
+.pp-sl .x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;border-radius:50%;background:#7a2238;font-size:11px;display:flex;align-items:center;justify-content:center;color:#fff}
+.pp-own{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;padding:10px 0 4px}.pp-own::-webkit-scrollbar{display:none}
+.pp-r{position:relative;text-align:center;font-size:10px;color:#cbb;cursor:pointer}
+.pp-r .ri{width:52px;height:52px;margin:0 auto 3px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(0,0,0,.35);border:1px solid var(--line)}
+.pp-r .ri img{width:40px;height:40px;object-fit:contain}
+.pp-r.on .ri{border-color:var(--gold);box-shadow:0 0 10px rgba(233,201,143,.35)}
+.pp-r.rec .ri::after{content:"★";position:absolute;margin:-30px 0 0 34px;font-size:12px;color:#ffd75a}
+.pp-desc{font-size:11.5px;color:#cbb;min-height:16px;margin-top:4px}
+.pp-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 14px calc(12px + var(--sab,0px));background:linear-gradient(180deg,rgba(10,6,8,0),rgba(10,6,8,.95) 35%);display:flex;gap:8px}
+.pp-bar .btn{flex:1}.pp-bar .go{flex:2;font-size:18px;padding:14px}
+@media(min-width:700px){.pp-bar{left:50%;right:auto;width:480px;transform:translateX(-50%)}}
+.pp-recl{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.pp-recl div{display:flex;gap:10px;align-items:flex-start;padding:8px;border-radius:10px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-size:12px;line-height:1.4}
+.pp-recl div .ic{font-size:22px;flex:none;width:30px;text-align:center}.pp-recl div b{color:var(--bone)}
+</style>
+<section class="scr" id="prepS"><div class="hdr"><button class="back" onclick="UI.prepBack()">‹</button><h2>Prepare</h2><span class="cur" id="prepCur"></span></div><div class="body" id="prepBody"></div>
+<div class="pp-bar"><button class="btn ghost" id="ppRec">✨ Recommend</button><button class="btn go" id="ppGo">⚔ Duel</button></div></section>
+<script>
+/* ---------- deck & enemy profiles used by Recommend ---------- */
+const ENEMY_STYLE={sw:{t:'fast and wide — many cheap followers and Rush',aggro:1,swarm:1},fo:{t:'combo turns that snowball the board',swarm:1},ha:{t:'Ward walls and healing — a slow grind',slow:1},dr:{t:'big late-game followers once their PP passes 7',big:1},ru:{t:'spells and direct damage',spells:1},bl:{t:'self-damage, Drain and burst at low HP',aggro:1},sh:{t:'tokens that come back — Souls and Last Words',swarm:1},ne:{t:'a mixed deck',}};
+function deckProfile(cls){const d=UI.playerDeck(cls);const p={n:d.length,rush:0,cheap:0,spells:0,big:0,tough:0,fol:0,drain:0,cost:0};
+ d.forEach(id=>{const c=CARDS[id];p.cost+=c.cost;if(c.type==='S')p.spells++;if(c.type==='F'){p.fol++;if(c.cost<=2)p.cheap++;if(c.kw.includes('rush')||c.kw.includes('storm'))p.rush++;if(c.cost>=6)p.big++;if(c.hp>=4)p.tough++;if(c.kw.includes('drain'))p.drain++}});p.avg=p.cost/Math.max(1,p.n);return p}
+function skillKind(s){const k=new Set();s.ops.forEach(o=>{if(o.o==='dmg'&&/^(pick|pickF)$/.test(o.t))k.add('removal');if(o.o==='dmg'&&/^(rand|allE)$/.test(o.t))k.add('aoe');if(o.o==='kw'&&o.k==='bane')k.add('removal');if(o.o==='heal'||(o.o==='buff'&&o.h>=2))k.add('sustain');if(o.o==='summon')k.add('board');if(o.o==='draw')k.add('value');if(o.o==='buff'&&o.t==='allA')k.add('board')});return k}
+const BOSS_TIP={seraphine:'Clear her Squire early so her buffs have nothing to grow on.',kaede:'Her followers hit hard — trade with tough, high-HP followers instead of small ones.',mira:'Answer the two Wisps on turn 1–2 or her combo turns snowball.',lirien:'She chips your strongest follower every turn — go wide with several mid-sized ones.',aurelia:'She heals 2 each turn — keep up steady pressure instead of one big push.',selene:'She has more cards than you — trade efficiently and don\'t overextend.',ignis:'You lose 1 HP each turn — don\'t let the fight drag on.',aqualis:'She hits 7 PP two turns early — save your removal for her big followers.',celestia:'Your spells cost 1 more — lean on followers this fight.',vesper:'Her Golem has Ward — bring a way past it or simply outgrow it.',rhea:'Her followers heal her — kill them before they attack.',carmilla:'Every follower you lose heals her — play fewer, tougher followers and don\'t make cheap trades.',morrigan:'Bone Knights keep coming — hit her leader rather than chasing every skeleton.',noctis:'Her first follower each turn has Bane — don\'t block it with your best follower.'};
+/* returns {lsk:{i,why}, relics:[{r,why}]} */
+function recommend(st){const R=reqOf(st);const cls=R?R.c:SAVE.cls;const E=ENEMY_STYLE[st.cls]||{};const P=deckProfile(cls);const n=relicSlots();const out={relics:[]};
+ const goal=t=>st.goals.find(g=>g.t===t);const hard=st.kind!=='norm'||(st.ai||3)>=3;
+ // leader skill
+ const opts=HPX[cls].map((s,i)=>({s,i})).filter(o=>lskOpen(cls,o.i));let best=null;
+ opts.forEach(o=>{const k=skillKind(o.s);let sc=0,why='';
+  if(E.big&&k.has('removal')){sc+=4;why=`their ${CLS[st.cls].n} deck drops big followers — ${o.s.n} picks them off`}
+  if(E.swarm&&k.has('aoe')){sc+=4;why=`they flood the board with small followers — ${o.s.n} hits several at once`}
+  if(E.aggro&&k.has('sustain')){sc+=3;why=why||`they hit fast — ${o.s.n} keeps you healthy`}
+  if(E.slow&&(k.has('value')||k.has('board'))){sc+=3;why=why||`a long grind favours ${o.s.n}'s steady value`}
+  if(E.spells&&k.has('board')){sc+=2;why=why||`spells struggle against wide boards — ${o.s.n} keeps followers coming`}
+  if(goal('turn')&&(k.has('board')||k.has('removal'))){sc+=1;why=why||`the star goal wants a quick win`}
+  if(goal('hp')&&k.has('sustain'))sc+=1;
+  sc+=o.s.pv*0.15; if(!why)why=`a solid all-rounder with the biggest provision budget (+${o.s.pv})`;
+  if(!best||sc>best.sc)best={i:o.i,sc,why}});
+ out.lsk=best;
+ // keepsakes
+ const sc={};const why={};const add=(r,v,w)=>{if(!SAVE.relics.includes(r))return;sc[r]=(sc[r]||0)+v;if(w&&(!why[r]||v>=2))why[r]=w};
+ add('ember_heart',1.5,'Extra HP is never wasted');if(E.aggro)add('ember_heart',2,`+4 HP buys time against an aggressive ${CLS[st.cls].n} deck`);if(goal('hp'))add('ember_heart',1.5,`helps the star goal “${GOALT.hp(goal('hp'))}”`);
+ add('bookmark',2,'An extra card in your opening hand helps every deck');
+ add('first_spark',P.cheap>=6?2.5:1,`you run ${P.cheap} cheap followers — a 2-PP first turn gets them out early`);
+ add('squire_seal',cls==='sw'||P.cheap>=7?2.5:1,'a free 2/1 on turn one — great for a wide, attacking deck');
+ add('thorn_ring',E.aggro?2.5:.5,`they will hit your leader often — Thorn Ring hits back`);
+ add('healing_bell',(E.aggro?2:.8)+(goal('hp')?1:0),goal('hp')?`keeps you above the HP star goal`:'heals you when the fight gets close');
+ add('greed_ring',starsOf(st.key)>=3?3:0,'you already have all 3 stars here — farm extra gold');
+ add('whetstone',P.rush*0.6,`${P.rush} of your followers have Rush/Storm`);
+ add('combo_charm',(cls==='fo'?2.5:0)+P.cheap*0.2,cls==='fo'?'Grove plays many cards per turn — the third one draws':'cheap cards make 3-card turns easy');
+ add('spell_echo',P.spells*0.55,`${P.spells} spells in your deck — each one pings their leader`);
+ add('soul_lantern',(cls==='sh'||cls==='sw'?1.5:0)+P.fol*0.08,'many small followers trading off — each death deals 1 damage');
+ add('early_crown',goal('evo')?3:1,goal('evo')?`helps the star goal “${GOALT.evo(goal('evo'))}”`:'evolve a turn sooner to win early trades');
+ add('evo_flame',(E.big?2.5:1)+(goal('evo')?1:0),E.big?'their big followers die to Evolution Flame':'free removal whenever you evolve');
+ add('shield_icon',(cls==='ha'?2:0)+(E.spells?2:.5),E.spells?'their removal spells waste themselves on Aegis':'Aegis protects your best follower each turn');
+ add('grave_bloom',cls==='sh'?3.5:0,'Shade cards check Souls — start with 4 already');
+ add('dragon_scale',(cls==='dr'?3:0)+(P.avg>=4?1:0),'Dragon decks reach 7 PP — every follower after that gets +1/+1');
+ add('vampire_fang',(cls==='bl'?2:0)+P.drain*0.5+(E.aggro?1:0),'turns your face damage into healing');
+ add('third_blessing',P.fol*0.15,`${P.fol} followers — every third one grows +2/+2`);
+ add('ward_banner',P.tough*0.35+(E.aggro?1:0),`${P.tough} followers with 4+ HP get Ward for free`);
+ add('storm_cloak',P.cheap*0.45+(goal('turn')?1:0),`${P.cheap} cheap followers gain Storm${goal('turn')?' — perfect for the turn-limit star':''}`);
+ add('phoenix',hard?3:1,hard?'a second life for a boss fight':'a safety net if things go wrong');
+ add('golden_heart',2.2+(goal('evo')?1:0),goal('evo')?`one more Evolution — and the star goal “${GOALT.evo(goal('evo'))}”`:'one more Evolution is a huge swing');
+ add('war_drum',P.fol*0.14+(goal('turn')?1:0),'every attack hits harder — great with a wide board');
+ if(st.mods&&st.mods.includes('ember')){add('ward_banner',1,'Scorched Floor burns small followers — tough ones survive');add('ember_heart',1)}
+ if(st.mods&&st.mods.includes('swift')){add('thorn_ring',1,'Last Call gives everything Rush — expect a fast fight');}
+ if(st.mods&&st.mods.includes('arcane')){add('spell_echo',1.5,'Spell Storm makes spells cheaper — Spell Echo fires more');}
+ out.relics=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,n).map(r=>({r,why:why[r]||RELICS[r].t}));
+ return out}
+/* ---------- screen ---------- */
+UI.prep=function(st){try{UI.closeModal()}catch(e){}UI._prepSt=st;refreshArt(st);sfx('page');UI.renderPrep();UI.go('prepS')};
+UI.prepBack=function(){UI._prepSt=null;UI.map()};
+const relIcon=r=>IMGS['ui_relic_'+r]?`<img src="${IMGS['ui_relic_'+r]}">`:RELICS[r].i;
+UI.renderPrep=function(){const st=UI._prepSt;if(!st)return;const e=st.enemy;const R=reqOf(st);const cls=R?R.c:SAVE.cls;const sv=starsOf(st.key);const fails=SAVE.fails[st.key]||0;const b=$('prepBody');$('prepCur').textContent=`✦ ${SAVE.gold}`;
+ const kindT=st.kind==='mid'?'⚜ Mid-floor boss':st.kind==='boss'?'👑 Floor boss':`${CHAP[st.ch].n} · Stage ${st.node}`;
+ const first=!sv;let rew=[];if(first){rew.push('📖 New story');rew.push(`${st.kind==='norm'?40+st.ch*10:st.kind==='mid'?80+st.ch*15:120+st.ch*20} gold`);if(st.ecard)rew.push(`Recruit ${CARDS[st.ecard].n}`);if(st.hero){rew.push('Legendary '+e.n);rew.push('Keepsake '+RELICS[RELIC_REWARD[st.hero]].n)}if(st.kind==='boss'&&!SAVE.unl.includes(CHAP[st.ch].cls))rew.push('Unlock class '+CLS[CHAP[st.ch].cls].n);if(st.key==='c3n8'&&!(SAVE.rcard&&SAVE.rcard.ne26))rew.push('Legendary Clementine')}else rew.push('Gold (replay)');if(st.hero)rew.push('+1 ♥ '+e.n);
+ const d=UI.playerDeck(cls);const ps=provSum(d),cap=provCap(cls);const curve=[0,0,0,0,0,0,0,0];d.forEach(id=>curve[Math.min(7,CARDS[id].cost)]++);const mx=Math.max(1,...curve);
+ const cur=lskOf(cls);const em=IMGS['ui_cls_'+cls];const n=relicSlots();const rec=UI._prepRec||{relics:[]};
+ let h=`<div class="pp-hero" style="${e.art?`background-image:url(${e.art})`:''}">${e.art?'':`<div class="glyphbig">${esc(e.n[0])}</div>`}<div class="stars">${'★'.repeat(sv)}<span style="color:#4a3e36">${'★'.repeat(3-sv)}</span></div><div class="in"><div class="kind">${kindT}</div><h3>${esc(e.n)}</h3><div class="meta"><span class="pp-chip">❤ ${st.ehp} HP</span><span class="pp-chip" style="color:${CLS[st.cls].c}">${CLS[st.cls].n}</span><span class="pp-chip">AI ${['','easy','normal','hard'][st.ai||3]}</span></div><div class="meta" style="margin-top:5px;font-size:11.5px">Plays ${(ENEMY_STYLE[st.cls]||{t:''}).t}.</div></div></div>`;
+ if(st.boss||(st.mods||[]).length||fails>=2)h+=`<div class="pp-rules">${st.boss?`<div class="rule"><b>Boss rule</b> — ${BOSSR[st.boss]}${BOSS_TIP[st.boss]?`<br><small style="color:#ffd75a">Tip: ${BOSS_TIP[st.boss]}</small>`:''}</div>`:''}${(st.mods||[]).map(m=>`<div class="rule"><b>${MODS[m].n}</b>: ${MODS[m].t}</div>`).join('')}${fails>=2?'<div class="rule" style="border-color:#3a6a3a;background:rgba(60,140,60,.15)"><b style="color:#9dffb0">Blessing</b>: you get +5 HP in this battle.</div>':''}</div>`;
+ h+=`<div class="pp-card"><h4>Star goals <small>${sv}/3</small></h4><div class="pp-goals">${st.goals.map((g,k)=>`<div><b>${k<sv?'★':'☆'}</b>${GOALT[g.t](g)}</div>`).join('')}</div><div class="pp-rew">Rewards: ${rew.join(' · ')}</div></div>`;
+ h+=`<div class="pp-card"><h4>Your deck <small>${d.length}/${DECK} cards</small></h4><div class="pp-deck"><div class="pp-emb" style="border-color:${CLS[cls].c};color:${CLS[cls].c}">${em?`<img src="${em}">`:GLYPH[cls]}</div><div class="dn"><b style="color:${CLS[cls].c}">${CLS[cls].n}</b><span>Provisions ${ps}/${cap} · avg cost ${(d.reduce((s,id)=>s+CARDS[id].cost,0)/Math.max(1,d.length)).toFixed(1)}</span></div><button class="btn ghost sm" id="ppEdit">Edit</button></div>
+  ${R?`<div class="pp-req" style="border-color:${CLS[R.c].c}">Required on this floor — ${R.w}</div>`:''}
+  <div class="pp-curve">${curve.map((c,i)=>`<div style="height:${c/mx*100}%"><span>${i===7?'7+':i}</span></div>`).join('')}</div><div style="height:14px"></div>
+  <div class="lsk">${HPX[cls].map((s,i)=>{const op=lskOpen(cls,i);const by=s.by&&HER.find(x=>x.id===s.by);const isRec=rec.lsk&&rec.lsk.i===i;return `<button class="${i===cur?'on':''} ${op?'':'lock'}" data-pls="${i}"><span class="pv">+${s.pv}</span><span class="li">${s.i}${isRec?'<span style="font-size:11px;color:#ffd75a"> ★</span>':''}</span><b>${esc(s.n)}</b>${s.c} PP · ${s.ops.map(opTx).join('. ')}${op?'':`<br><small>🔒 ${LSK_NEED}♥ ${by?esc(by.n):''}</small>`}</button>`}).join('')}</div></div>`;
+ h+=`<div class="pp-card"><h4>Keepsakes <small>${SAVE.eq.length}/${n} equipped</small></h4><div class="pp-slots">${Array.from({length:n},(_,i)=>{const r=SAVE.eq[i];return r?`<div class="pp-sl full" data-unq="${r}">${relIcon(r)}<span class="x">✕</span></div>`:`<div class="pp-sl">＋</div>`}).join('')}</div>
+  <div class="pp-own">${SAVE.relics.map(r=>`<div class="pp-r ${SAVE.eq.includes(r)?'on':''} ${rec.relics.some(x=>x.r===r)?'rec':''}" data-rq="${r}"><div class="ri">${relIcon(r)}</div>${esc(RELICS[r].n)}</div>`).join('')||'<p class="note">No Keepsakes yet — beat bosses, open star chests or visit the Shop.</p>'}</div><div class="pp-desc" id="ppDesc">Tap a Keepsake to equip it. Tap ✨ Recommend for a loadout tuned to this fight.</div></div>`;
+ b.innerHTML=h;
+ $('ppEdit').onclick=()=>{UI.deckCls=cls;UI._fromPrep=1;UI.deck()};
+ b.querySelectorAll('[data-pls]').forEach(x=>x.onclick=()=>{const i=+x.dataset.pls;if(!lskOpen(cls,i)){sfx('error');toast(`Reach ${LSK_NEED}♥ with ${HER.find(h=>h.id===HPX[cls][i].by).n} to unlock`);return}SAVE.lsk=SAVE.lsk||{};SAVE.lsk[cls]=i;const dd=SAVE.decks[cls]||[];if(provSum(dd)>provCap(cls)){SAVE.decks[cls]=provFix(cls,dd);if(SAVE.decks[cls].length<DECK)SAVE.decks[cls]=autoBuild(cls,SAVE.coll,SAVE.decks[cls]);toast('Deck trimmed to fit the new budget')}persist();sfx('tap');UI.renderPrep()});
+ b.querySelectorAll('[data-unq]').forEach(x=>x.onclick=()=>{const i=SAVE.eq.indexOf(x.dataset.unq);if(i>=0)SAVE.eq.splice(i,1);persist();sfx('relic');UI.renderPrep()});
+ b.querySelectorAll('[data-rq]').forEach(x=>x.onclick=()=>{const r=x.dataset.rq;const rr=rec.relics.find(y=>y.r===r);$('ppDesc').innerHTML=`<b>${esc(RELICS[r].n)}</b> — ${esc(RELICS[r].t)}${rr?`<br><span style="color:#ffd75a">★ ${esc(rr.why)}</span>`:''}`;
+  const i=SAVE.eq.indexOf(r);if(i>=0)SAVE.eq.splice(i,1);else{if(SAVE.eq.length>=n){sfx('error');toast('All slots full — tap an equipped Keepsake to remove it');return}SAVE.eq.push(r)}persist();sfx('relic');const sc=b.scrollTop;UI.renderPrep();b.scrollTop=sc;const dd=$('ppDesc');if(dd)dd.innerHTML=`<b>${esc(RELICS[r].n)}</b> — ${esc(RELICS[r].t)}${rr?`<br><span style="color:#ffd75a">★ ${esc(rr.why)}</span>`:''}`})};
+$('ppGo').onclick=()=>{const st=UI._prepSt;if(!st)return;UI._prepRec=null;UI._prepSt=null;B.start(refreshArt(stages()[st.idx]))};
+$('ppRec').onclick=()=>{const st=UI._prepSt;if(!st)return;const rec=recommend(st);UI._prepRec=rec;const R=reqOf(st);const cls=R?R.c:SAVE.cls;sfx('rare');
+ const sk=rec.lsk?HPX[cls][rec.lsk.i]:null;
+ UI.modal(`<h3>✨ Recommended for this fight</h3><p class="note">Against ${esc(st.enemy.n)} — ${CLS[st.cls].n}, ${(ENEMY_STYLE[st.cls]||{t:''}).t}.</p><div class="pp-recl">${st.boss&&BOSS_TIP[st.boss]?`<div><span class="ic">💡</span><span><b>How to beat her</b><br>${esc(BOSS_TIP[st.boss])}</span></div>`:''}${sk?`<div><span class="ic">${sk.i}</span><span><b>Leader Skill · ${esc(sk.n)}</b><br>${esc(rec.lsk.why)}.</span></div>`:''}${rec.relics.map(x=>`<div><span class="ic">${relIcon(x.r)}</span><span><b>${esc(RELICS[x.r].n)}</b><br>${esc(x.why)}.</span></div>`).join('')||'<div><span class="ic">◈</span><span>You have no Keepsakes yet — beat bosses or open star chests.</span></div>'}</div><div class="mrow"><button class="btn ghost" onclick="UI.closeModal();UI.renderPrep()">Keep mine</button><button class="btn" id="ppApply">Apply</button></div>`);
+ $('ppApply').onclick=()=>{if(rec.lsk){SAVE.lsk=SAVE.lsk||{};SAVE.lsk[cls]=rec.lsk.i;const dd=SAVE.decks[cls]||[];if(provSum(dd)>provCap(cls)){SAVE.decks[cls]=provFix(cls,dd);if(SAVE.decks[cls].length<DECK)SAVE.decks[cls]=autoBuild(cls,SAVE.coll,SAVE.decks[cls])}}SAVE.eq=rec.relics.map(x=>x.r);persist();UI.closeModal();sfx('relic');toast('Loadout applied');UI.renderPrep()}};
+/* the map's stage sheet now opens the prep screen (tutorials keep the small sheet) */
+const _ss26=UI.stageSheet;UI.stageSheet=function(st){if(!st||st.kind==='tut'||st.tower)return _ss26.call(UI,st);UI._prepRec=null;UI.prep(st)};
+/* back from Deck / Keepsakes returns to prep when you came from there */
+const _go26=UI.go;UI.go=function(id){if(id==='home'&&UI._fromPrep&&UI._prepSt&&($('deckS').classList.contains('on')||$('relS').classList.contains('on'))){UI._fromPrep=0;UI.renderPrep();return _go26.call(UI,'prepS')}if(id==='prepS'||id==='battle')UI._fromPrep=0;return _go26.call(UI,id)};
+</script>
+<style>
+/* ===== v17.1 · UI polish (cheap CSS only, no running animations) ===== */
+/* screens slide in softly */
+.scr.on{animation:scrIn .24s ease-out}
+@keyframes scrIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html.fxlite .scr.on{animation:none}
+/* tactile buttons */
+.btn{transition:transform .08s ease,filter .15s ease,box-shadow .15s ease}
+.btn:active:not([disabled]){transform:scale(.965);filter:brightness(1.12)}
+.tab{transition:color .15s,border-color .15s,background .15s}
+/* headers: thin gold rule under every screen title */
+.scr>.hdr{position:relative}
+.scr>.hdr::after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(233,201,143,.45),transparent)}
+/* section titles get a small diamond */
+.sec::before,.lzsec::before{content:"◆";font-size:.6em;color:var(--gold);margin-right:7px;vertical-align:2px;opacity:.8}
+/* art-deco placeholder for every portrait that has no image yet */
+.gwc,.albc,.ledc .lp,.pp-hero,.albhd .pt,.lzord .who{background-color:#1a0f14;background-image:radial-gradient(circle at 50% 42%,rgba(201,164,106,.16),transparent 58%),repeating-conic-gradient(from 0deg at 50% 46%,rgba(233,201,143,.055) 0 5deg,transparent 5deg 15deg),linear-gradient(170deg,#3a1626,#140a0f 75%)}
+.gwc .gi,.albc .gi,.ledc .lp,.pp-hero .glyphbig,.albhd .pt{color:rgba(233,201,143,.55);text-shadow:0 0 18px rgba(233,201,143,.35),0 2px 0 rgba(0,0,0,.5)}
+.gwc .gi::after,.albc .gi::after{content:"";position:absolute;width:46%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(233,201,143,.22);box-shadow:0 0 0 6px rgba(233,201,143,.05)}
+.pp-hero .glyphbig{color:rgba(233,201,143,.22)}
+.albc.lock .gi::after{display:none}
+/* card / tile hover-press glow */
+.gwc,.albc,.ledc,.lzp,.lza,.lzst,.lzit,.pp-r{transition:transform .1s ease,box-shadow .2s ease}
+.gwc:active,.albc:active,.ledc:active,.lzit:active,.pp-r:active{transform:scale(.97)}
+/* battle background when no floor image yet: floor-tinted art-deco sunburst */
+.bbg.ph{opacity:1!important;background-image:radial-gradient(ellipse 70% 45% at 50% 50%,var(--fl,rgba(122,34,56,.25)),transparent 70%),repeating-conic-gradient(from 0deg at 50% 50%,rgba(233,201,143,.045) 0 4deg,transparent 4deg 12deg),radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(0,0,0,.6) 100%)!important}
+/* VN backdrop when no image yet */
+#vnBg.ph{background-image:radial-gradient(ellipse at 50% 30%,var(--fl2,rgba(122,34,56,.4)),transparent 72%),repeating-conic-gradient(from 0deg at 50% 35%,rgba(233,201,143,.04) 0 4deg,transparent 4deg 12deg)!important;background-color:#0a0708!important}
+/* prep: duel button glow */
+.pp-bar .go{box-shadow:0 0 0 1px rgba(255,230,170,.35) inset,0 6px 22px rgba(201,164,106,.35)}
+/* home title: soft gold shimmer under the logo (static) */
+#home .menu{filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+/* scrollbars hidden on horizontal tab strips */
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+</style>
+<script>
+/* floor-tinted placeholders for battle and story backdrops; they switch off by themselves as soon as an image is set */
+const hexA=(h,a)=>{try{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}catch(e){return `rgba(122,34,56,${a})`}};
+const watchPh=(el)=>{if(!el||el._ph)return;el._ph=1;const f=()=>{const s=el.getAttribute('style')||'';el.classList.toggle('ph',!/url\(/.test(s))};new MutationObserver(f).observe(el,{attributes:true,attributeFilter:['style']});f()};
+const _bs27=B.start;B.start=function(st){const r=_bs27.apply(B,arguments);try{const bg=$('bbg');const col=st&&st.cls&&CLS[st.cls]?CLS[st.cls].c:'#7a2238';bg.style.setProperty('--fl',hexA(col,.22));watchPh(bg)}catch(e){}return r};
+const _vn27=UI.vn;UI.vn=function(k){const r=_vn27.apply(UI,arguments);try{const b=$('vnBg');const ch=(k[0]==='c'||k[0]==='G'||k[0]==='R')?CHAP[+k[1]]:null;b.style.setProperty('--fl2',hexA(ch?CLS[ch.cls].c:'#7a2238',.4));watchPh(b)}catch(e){}return r};
+</script>
+<script>
+/* ===== v17.2 · story characters become cards: 8 freed women (reward for finishing their story) + Clementine ===== */
+const RCARD={r01:'ne18',r02:'ne19',r03:'ne20',r04:'ne21',r05:'ne22',r06:'ne23',r07:'ne24',r08:'ne25'};
+(()=>{const L=id=>R_BY[id].look;
+ F('ne18','ne','S',2,2,3,'Briar, Freed Shepherd','',{fan:[{o:'dmg',n:1,t:'pickF'}]},L('r01')+', simple linen dress, leather sling with a stone, shepherd\'s crook',{rescue:'r01'});
+ F('ne19','ne','G',4,3,3,'Rosalind of the Glass Tower','',{fan:[{o:'buff',a:0,h:2,t:'otherA'},{o:'draw',n:1}]},L('r02')+', pruning shears, climbing roses glowing around her',{rescue:'r02'});
+ F('ne20','ne','G',5,4,5,'Aveline, Uncrowned','ward',{fan:[{o:'buff',a:1,h:1,t:'otherA'}]},L('r03')+', rapier held high, royal-blue cape, commanding pose',{rescue:'r03'});
+ F('ne21','ne','G',5,5,4,'Sabine, the Red Wall','rush shield',null,L('r04')+', broadsword and round shield, arena sand flying',{rescue:'r04'});
+ F('ne22','ne','S',3,2,2,'Mirela on the Wire','storm shield',null,L('r05')+', balancing on a tightrope, throwing knives fanned in her hand',{rescue:'r05'});
+ F('ne23','ne','G',6,5,6,'Corinne, Oathless Knight','ward',{fan:[{o:'dmg',n:2,t:'pickF'}]},L('r06')+', redeemed longsword drawn, steel breastplate over gambeson',{rescue:'r06'});
+ F('ne24','ne','S',3,1,4,'Elodie\'s Fourth Song','',{fan:[{o:'heal',n:2}],end:[{o:'heal',n:1}]},L('r07')+', singing, glowing music notes swirling around her',{rescue:'r07'});
+ F('ne25','ne','L',7,5,6,'Yeva, the Last Coin','',{fan:[{o:'dmg',n:2,t:'allE'},{o:'draw',n:1}]},L('r08')+', holding a glowing gold coin, frost and warm fire swirling together',{rescue:'r08'});
+ F('ne26','ne','L',5,3,5,'Clementine, Night Concierge','ward',{fan:[{o:'draw',n:2},{o:'heal',n:2}]},LYRA.look+', '+LYRA.outfit+', holding a ring of golden hotel keys, lantern',{rescue:'clem'});
+ try{if(SAVE&&SAVE.coll)['ne18','ne19','ne20','ne21','ne22','ne23','ne24','ne25','ne26'].forEach(id=>{if(SAVE.coll[id]==null)SAVE.coll[id]=0})}catch(e){}})();
+/* craft & shop must not sell story-reward cards */
+const STORY_CARD=id=>!!(CARDS[id]&&CARDS[id].rescue);
+/* grant: a freed woman's card when her 3rd part is seen; Clementine after the Floor 4 boss */
+function storyCardsCheck(){if(!SAVE)return;SAVE.rcard=SAVE.rcard||{};const got=[];
+ RESCUE.forEach(r=>{const id=RCARD[r.id];if(SAVE.seen[r.k+'3']&&!SAVE.rcard[id]){SAVE.rcard[id]=1;SAVE.coll[id]=Math.max(SAVE.coll[id]||0,maxCopies(id));got.push(id)}});
+ if(starsOf('c3n8')>0&&!SAVE.rcard.ne26){SAVE.rcard.ne26=1;SAVE.coll.ne26=1;got.push('ne26')}
+ if(!got.length)return;persist();sfx('rare');try{FX.confetti&&FX.confetti(36)}catch(e){}
+ const id=got[0];const c=CARDS[id];const who=c.rescue==='clem'?'Clementine':R_BY[c.rescue].n;
+ const line=c.rescue==='clem'?'“Four floors, and you still haven\'t lost a single key. Fine — I\'ll stop watching from the desk.”':'“I don\'t owe you this. I\'m giving it.”';
+ setTimeout(()=>{UI.modal(`<h3>${esc(who)} joins your cards</h3><div style="display:flex;justify-content:center;margin:10px 0" id="scPrev"></div><p style="text-align:center;font-style:italic;color:#dcc">${line}</p><p class="note" style="text-align:center">${esc(c.n)} is a Neutral card — it fits every deck.${got.length>1?` (+${got.length-1} more)`:''}</p><div class="mrow"><button class="btn" onclick="UI.closeModal()">Wonderful</button></div>`);try{$('scPrev').appendChild(cardEl(D(id,0),120))}catch(e){}},350)}
+const _rl28=UI.renderLedger;UI.renderLedger=function(){_rl28.apply(UI,arguments);storyCardsCheck();
+ /* show the reward card on each Ledger entry */
+ document.querySelectorAll('#ledBody .ledc').forEach(c=>{const r=R_BY[c.dataset.r];const id=RCARD[r.id];const st=rState(r);if(st.st===0)return;const li=c.querySelector('.li');if(li&&!li.querySelector('.rwc'))li.insertAdjacentHTML('beforeend',`<div class="rwc" style="font-size:11px;margin-top:5px;color:${SAVE.rcard&&SAVE.rcard[id]?'#9dffb0':'#cbb'}">${SAVE.rcard&&SAVE.rcard[id]?'✓':'🂠'} Card: ${esc(CARDS[id].n)}</div>`)})};
+const _hi28=UI.homeInfo;UI.homeInfo=function(){_hi28.apply(UI,arguments);if($('home').classList.contains('on'))storyCardsCheck()};
+const _map28=UI.map;UI.map=function(){_map28.apply(UI,arguments);storyCardsCheck()};
+/* no crafting for story cards */
+const _cr28=UI.craft;UI.craft=function(id){if(STORY_CARD(id)){sfx('error');toast(CARDS[id].rescue==='clem'?'Clementine joins after the Floor 4 boss':'Earn this card by finishing her Ledger story');return}return _cr28.apply(UI,arguments)};
 </script>
 
 </body>
