@@ -5534,6 +5534,8 @@ const _mr42=UI.memRow;UI.memRow=function(k){const r=_mr42.call(UI,k);try{r.query
 </script>
 <style>
 /* v30.2 — tapping a card in hand opens a full card window: how it works + Play / Back to hand */
+/* card faces: lighter name strip so the character isn't hidden behind a black band */
+.cd .in .nmb{background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.28) 45%,rgba(0,0,0,.5));padding-top:calc(var(--w)*.1);text-shadow:0 0 3px #000,0 0 6px #000,0 1px 2px #000}
 #cardX{position:fixed;inset:0;z-index:95;display:none;align-items:flex-end;justify-content:center;background:rgba(6,3,5,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #cardX.on{display:flex}
 #cardX .cx-win{position:relative;width:100%;max-width:480px;max-height:92vh;display:flex;flex-direction:column;border-radius:22px 22px 0 0;overflow:hidden;
@@ -5546,6 +5548,11 @@ const _mr42=UI.memRow;UI.memRow=function(k){const r=_mr42.call(UI,k);try{r.query
 #cardX .cx-face{flex:none;position:relative;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 #cardX .cx-face::after{content:"";position:absolute;inset:-10px;border-radius:18px;background:radial-gradient(circle,var(--ccb,rgba(201,162,90,.33)),transparent 70%);z-index:-1;filter:blur(8px)}
 #cardX .cx-face .cd{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;--w:132px!important}
+#cardX .cx-art{flex:none;width:44%;max-width:190px;aspect-ratio:2/3;border-radius:14px;background:#120a0e center top/cover no-repeat;position:relative;cursor:zoom-in;
+ box-shadow:0 12px 26px rgba(0,0,0,.6),0 0 0 2px var(--rc,#e9c98f),0 0 22px var(--ccb,rgba(201,162,90,.33))}
+#cardX .cx-art .gem{position:absolute;top:-8px;left:-8px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Cinzel",var(--fh);font-weight:700;font-size:19px;color:#fff;background:radial-gradient(circle at 35% 30%,#7cc4ff,#1f4fa8 70%);box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 0 2px #e9c98f}
+#cxBig{position:fixed;inset:0;z-index:170;background:#050304;display:none;align-items:center;justify-content:center}
+#cxBig.on{display:flex}#cxBig img{width:100%;height:100%;object-fit:contain}
 #cardX .cx-head{flex:1;min-width:0}
 #cardX .cx-name{font-family:"Cinzel",var(--fh);font-size:21px;line-height:1.15;color:var(--bone,#f3e6d0);text-shadow:0 2px 10px rgba(0,0,0,.7)}
 #cardX .cx-chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
@@ -5577,7 +5584,7 @@ const _mr42=UI.memRow;UI.memRow=function(k){const r=_mr42.call(UI,k);try{r.query
 #cardX .cx-play:disabled{filter:grayscale(1) brightness(.55);box-shadow:none;cursor:default}
 @media(min-width:700px){#cardX{align-items:center}#cardX .cx-win{border-radius:22px;border-bottom:1px solid rgba(233,201,143,.55)}}
 </style>
-<div id="cardX"><div class="cx-win" id="cxWin"></div></div>
+<div id="cardX"><div class="cx-win" id="cxWin"></div></div><div id="cxBig"><img id="cxBigImg" alt=""></div>
 <script>
 const CX_TRG={fan:['✦','Fanfare','Happens once, the moment you play it.'],lw:['✝','Last Words','Happens when it is destroyed.'],evo:['▲','When evolved','Happens when you Evolve it.'],
  end:['⟳','End of your turn','Happens at the end of each of your turns while it is on the board.'],start:['☀','Start of your turn','Happens at the start of each of your turns while it is on the board.'],
@@ -5606,7 +5613,10 @@ UI.cardX=function(c){const d=dOf(c);const W=$('cxWin'),X=$('cardX');const cc=CLS
   ${terms.length?`<div class="cx-sec"><h5>Conditions</h5>${terms.map(t=>`<div class="cx-row"><span class="i">?</span><div><span class="t">${t[1]}</span><p>${t[2]}</p></div></div>`).join('')}</div>`:''}
   <div class="cx-sec"><h5>How to use it</h5><div class="cx-tip">${tip}</div></div>
  </div><div class="cx-foot"><div class="cx-status ${why?'no':'ok'}">${why?'✕ '+esc(why):'✓ Ready to play'}</div><div class="cx-btns"><button class="cx-back" id="cxBack">↩ Back to hand</button><button class="cx-play" id="cxPlay" ${why?'disabled':''}>▶ Play</button></div></div>`;
- const f=document.createElement('div');f.className=faceCls(d);f.style.setProperty('--w','132px');f.innerHTML=faceHTML(d,null,cv,cv<d.cost);W.querySelector('.cx-face').appendChild(f);
+ const art=cardArt(d),slot=W.querySelector('.cx-face');
+ if(art){const RC={B:'#c58a4f',S:'#cfd8e6',G:'#ffd75a',L:'#e7a8ff'};const a=document.createElement('div');a.className='cx-art';a.style.backgroundImage=`url(${art})`;a.style.setProperty('--rc',RC[d.r]||'#e9c98f');a.innerHTML=`<span class="gem">${cv}</span>`;
+  a.onclick=ev=>{ev.stopPropagation();$('cxBigImg').src=art;$('cxBig').classList.add('on')};slot.replaceWith(a)}
+ else{const f=document.createElement('div');f.className=faceCls(d);f.style.setProperty('--w','132px');f.innerHTML=faceHTML(d,null,cv,cv<d.cost);slot.appendChild(f)}
  const close=()=>{X.classList.remove('on')};
  $('cxBack').onclick=ev=>{ev.stopPropagation();sfx('cancel');close();clearSel();render()};
  $('cxPlay').onclick=ev=>{ev.stopPropagation();if(cxWhy(c)){sfx('error');return}close();sfx('click');tryPlay(c)};
@@ -5614,6 +5624,7 @@ UI.cardX=function(c){const d=dOf(c);const W=$('cxWin'),X=$('cardX');const cc=CLS
  /* swipe down to put it back */
  let y0=null;W.ontouchstart=e=>{y0=W.querySelector('.cx-scroll').scrollTop<=0?e.touches[0].clientY:null};W.ontouchend=e=>{if(y0!=null&&e.changedTouches[0].clientY-y0>80){close();clearSel();render()}y0=null};
  X.classList.add('on')};
+$('cxBig').onclick=()=>$('cxBig').classList.remove('on');
 tapHand=function(c){if(G.tm)clearSel();sfx('tap');G.sel={c};render();try{$('dpanel').classList.remove('on')}catch(e){}UI.cardX(c)};
 </script>
 <script>
