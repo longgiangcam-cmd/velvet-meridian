@@ -5781,13 +5781,14 @@ function mgZoom(pg,ev){const T=$('mgTrack');const img=pg.querySelector('img'),sc
 const _au44=applyUI;applyUI=function(){_au44.apply(this,arguments);const b=document.getElementById('btnManga');if(!b)return;if(!b._lbl)b._lbl='Manga';const u=IMGS.ui_menu_manga;b.innerHTML=u?`<img class="mi" src="${u}">${esc(b._lbl)}`:'📕 '+esc(b._lbl)};
 
 /* ---------- Image Studio: Manga tab (upload only) ---------- */
-const _rs44=UI.renderStudio;UI.renderStudio=function(){_rs44.apply(this,arguments);const tabs=document.querySelector('#stuBody .tabs');if(tabs&&!tabs.querySelector('[data-mg]')){const b=document.createElement('button');b.className='tab'+(UI.stuTab==='manga'?' on':'');b.dataset.mg=1;b.textContent='Manga (ChatGPT)';b.onclick=()=>{UI.stuTab='manga';UI.renderStudio()};tabs.appendChild(b)}
+const _rs44=UI.renderStudio;UI.renderStudio=function(){_rs44.apply(this,arguments);const tabs=document.querySelector('#stuBody .tabs');if(tabs&&!tabs.querySelector('[data-mg]')){const b=document.createElement('button');b.className='tab'+(UI.stuTab==='manga'?' on':'');b.dataset.mg=1;b.dataset.k='manga';b.textContent='6 · Manga';b.onclick=()=>{UI.stuTab='manga';UI.renderStudio()};const io=[...tabs.children].find(t=>/Import/.test(t.textContent));if(io)tabs.insertBefore(b,io);else tabs.appendChild(b)}
  if(UI.stuTab!=='manga')return;document.querySelectorAll('#stuBody .tabs .tab').forEach(t=>t.classList.toggle('on',!!t.dataset.mg));const L=$('stuList');if(!L)return;
  const ids=mgAllIds();const have=ids.filter(s=>IMGS[s]).length;
  L.innerHTML=`<div class="dbox"><b>The Hundred Lamps — manga pages for ChatGPT</b><br>1. Make the <b>reference sheets</b> first (one per character).<br>2. For each page: tap <b>Prompt</b>, copy it into ChatGPT in one message and <b>attach the reference sheets it lists</b>.<br>3. Save the image and upload it here — or name files like <b>MG_v1c1_03.png</b> and use the import button.<br>Read them in <b>Home › Manga</b>. ${have}/${ids.length} done.</div><div class="stu-manga-h"><button class="btn sm" id="mgImp">Import pages by file name</button><button class="btn sm ghost" id="mgTxt">Download all manga prompts (.txt)</button></div>`;
  const sec=(n,list)=>{L.insertAdjacentHTML('beforeend',`<div class="sec">${n} <span class="note">${list.filter(s=>IMGS[s]).length}/${list.length}</span></div>`);list.forEach(s=>L.appendChild(UI.slotRow(s)))};
  sec('Reference sheets (make these first)',MG_REFS.map(r=>'MG_ref_'+r.id));
  MG_CH.forEach(c=>sec(`${c.vol.sub} · Ch.${c.n} “${c.t}”`,mgPages(c).map(p=>mgPid(c,p))));
+ try{UI.stuTrack()}catch(e){}
  $('mgImp').onclick=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=true;f.onchange=async()=>{const map={};ids.forEach(s=>map[s.toLowerCase()]=s);let ok=0,bad=[];for(const file of f.files){const k=file.name.replace(/\.[^.]+$/,'').toLowerCase();const s=map[k];if(!s){bad.push(file.name);continue}try{await storeImg(s,await compress(file,slotMax(s)));ok++}catch(e){bad.push(file.name)}}toast(`${ok} page${ok===1?'':'s'} imported`+(bad.length?` · ${bad.length} not recognised`:''));UI.renderStudio()};f.click()};
  $('mgTxt').onclick=()=>{let t='VELVET MERIDIAN — THE HUNDRED LAMPS · manga prompts for ChatGPT\nOne page = one ChatGPT message. Attach the reference sheets each page lists. Save each image with its code as the file name.\n\n';ids.forEach(s=>{const p=promptFor(s);t+=`==================================================\n[${s}]  ${p.title}\nSize: ${p.size}\n\n${p.pos}\n\n`});download(new Blob([t],{type:'text/plain'}),'velvet-meridian-manga-prompts.txt')}};
 
@@ -5817,6 +5818,10 @@ UI.memImg=function(k,i){const list=[];for(let j=1;j<=MEMN;j++)list.push(`S_${k}_
 document.addEventListener('keydown',e=>{if($('imgV').classList.contains('on')){if(e.key==='ArrowRight')ivGo(1);if(e.key==='ArrowLeft')ivGo(-1);if(e.key==='Escape')ivClose()}});
 /* the Studio's main "Import many by file name" also recognises manga page codes */
 const _pm44=UI.pickMany;UI.pickMany=function(){_pm44.apply(UI,arguments);const f=$('fileMany');const orig=f.onchange;if(!orig)return;f.onchange=async e=>{const _as=allSlots;allSlots=function(){return _as().concat(mgAllIds())};try{await orig.call(f,e)}finally{allSlots=_as}}};
+
+/* manga joins the Studio progress tracker: tab counter, "All images" overview, ✓ marks, Next missing, Hide finished */
+STU_FAM.push(['manga','Manga',s=>/^MG_/.test(s)]);
+const _ss44=stuStats;stuStats=function(){const o=_ss44();const ids=mgAllIds();o.manga={d:ids.filter(s=>IMGS[s]).length,n:ids.length};return o};
 
 </script>
 
